@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Seed Firebase – RA Moda Masculina</title>
+  <title>Seed Firebase – Joalheria</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Segoe UI', sans-serif; background: #0f0f0f; color: #eee; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
@@ -19,7 +19,7 @@
 </head>
 <body>
 
-<h1>🔥 Seed de Produtos – RA Moda Masculina</h1>
+<h1>🔥 Seed de Produtos – Joalheria</h1>
 <p>Clique no botão abaixo para enviar todos os produtos, categorias e o cupom ao Firestore do Firebase. Execute <strong>apenas uma vez</strong>. Se rodar novamente, usará <code>set</code> com o mesmo ID (não duplica).</p>
 
 <button id="btn">🚀 Enviar Produtos ao Firebase</button>
@@ -32,30 +32,31 @@
 <script>
 // TODO: preencher com as credenciais do Firebase deste projeto
 const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyDWjMVhV-nSfQ4GKdDwojfS-ztMDHk4TUA",
+  authDomain: "pg-semijoias.firebaseapp.com",
+  projectId: "pg-semijoias",
+  storageBucket: "pg-semijoias.firebasestorage.app",
+  messagingSenderId: "255257308436",
+  appId: "1:255257308436:web:f08fe6e53c98bf7f8de601"
 };
 
+// Imagens abaixo são placeholders (placehold.co) só para o site não ficar com card quebrado
+// antes das fotos reais serem enviadas pelo admin (aba Produtos → Upload/Câmera).
 const produtos = [
-  { id: 1, nome: "Camiseta Polo Levi's",     categoria: "blusas",     preco: 59.00,  imagem: "./assets/masculina-blusa.jpeg",    descricao: "Camiseta Masculina Levi's Gola Polo Azul Marinho" },
-  { id: 2, nome: "Camiseta Soldier Preta",   categoria: "blusas",     preco: 90.00,  imagem: "./assets/masculina-blusa2.jpeg",   descricao: "Camiseta Masculina Soldier Preta Bélica" },
-  { id: 3, nome: "Calça Jeans",              categoria: "calças",     preco: 150.00, imagem: "./assets/calça-masculina1.jpeg",   descricao: "Calça Masculina Jeans Junior Confort Rasgada" },
-  { id: 4, nome: "Shorts Masculino",         categoria: "shorts",     preco: 30.00,  imagem: "./assets/shots-masculino.jpeg",    descricao: "Shorts Masculino Confortável e Estiloso" },
-  { id: 5, nome: "Relógio Dourado",          categoria: "acessórios", preco: 99.99,  imagem: "./assets/relogio-masculino.jpeg",  descricao: "Relógio Dourado Masculino Mondaine" },
-  { id: 6, nome: "Sapato Casual",            categoria: "calçados",   preco: 99.99,  imagem: "./assets/sapato-masculino.jpeg",   descricao: "Sapato Masculino Casual Castelli Marinho" },
+  { id: 1, nome: "Anel Solitário",     categoria: "anéis",     preco: 89.90,  material: "Prata 925",        pedra: "Zircônia",  tamanho: "Aro 18", disponibilidade: "pronta",    prazoDias: null, imagem: "https://placehold.co/500x500/F7F5F1/B08D57?text=Anel+Solit%C3%A1rio", descricao: "Anel solitário delicado, acabamento polido." },
+  { id: 2, nome: "Anel Cravejado",     categoria: "anéis",     preco: 119.90, material: "Folheado a ouro",  pedra: "Zircônias", tamanho: "Aro 16", disponibilidade: "encomenda", prazoDias: 5,    imagem: "https://placehold.co/500x500/F7F5F1/B08D57?text=Anel+Cravejado", descricao: "Aro fino cravejado, ideal para uso diário ou composição." },
+  { id: 3, nome: "Pulseira Riviera",   categoria: "pulseiras", preco: 149.90, material: "Prata 925",        pedra: "",          tamanho: "18cm",    disponibilidade: "pronta",    prazoDias: null, imagem: "https://placehold.co/500x500/F7F5F1/B08D57?text=Pulseira+Riviera", descricao: "Pulseira riviera com fecho reforçado." },
+  { id: 4, nome: "Pulseira Elos",      categoria: "pulseiras", preco: 79.90,  material: "Aço inoxidável",   pedra: "",          tamanho: "19cm",    disponibilidade: "pronta",    prazoDias: null, imagem: "https://placehold.co/500x500/F7F5F1/B08D57?text=Pulseira+Elos", descricao: "Pulseira de elos, antialérgica, não escurece." },
+  { id: 5, nome: "Brinco Argola",      categoria: "brincos",   preco: 69.90,  material: "Folheado a ouro",  pedra: "",          tamanho: "",        disponibilidade: "pronta",    prazoDias: null, imagem: "https://placehold.co/500x500/F7F5F1/B08D57?text=Brinco+Argola", descricao: "Argola média, fecho click, leve para o dia a dia." },
+  { id: 6, nome: "Brinco Ponto de Luz", categoria: "brincos",  preco: 59.90,  material: "Prata 925",        pedra: "Zircônia",  tamanho: "",        disponibilidade: "pronta",    prazoDias: null, imagem: "https://placehold.co/500x500/F7F5F1/B08D57?text=Ponto+de+Luz", descricao: "Ponto de luz clássico, combina com tudo." },
 ];
 
+// Obs: o botão "Todos" é gerado automaticamente pela loja — não precisa (e não deve)
+// cadastrar uma categoria com esse nome/id aqui nem no admin.
 const categorias = [
-  { id: "all",         nome: "Todos",       icone: "fa-border-all" },
-  { id: "blusas",       nome: "Blusas",      icone: "fa-shirt" },
-  { id: "calças",       nome: "Calças",      icone: "fa-user" },
-  { id: "shorts",       nome: "Shorts",      icone: "fa-person-running" },
-  { id: "acessórios",   nome: "Acessórios",  icone: "fa-watch-smart" },
-  { id: "calçados",     nome: "Calçados",    icone: "fa-shoe-prints" },
+  { id: "anéis",     nome: "Anéis",     icone: "fa-ring" },
+  { id: "pulseiras", nome: "Pulseiras", icone: "fa-circle-notch" },
+  { id: "brincos",   nome: "Brincos",   icone: "fa-gem" },
 ];
 
 const cupons = [

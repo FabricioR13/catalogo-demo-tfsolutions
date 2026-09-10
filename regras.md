@@ -1,4 +1,4 @@
-# Regras do Firestore — RA Moda Masculina
+# Regras do Firestore — PG Semi Joias
 
 Copie o bloco abaixo e cole no Console do Firebase:
 

@@ -1,15 +1,15 @@
 /* Reset & base */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 :root{
-  /* Paleta masculina: navy + grafite + teal + dourado */
-  --primary-color:#0EA5A6;      /* teal */
-  --primary-strong:#0B8C8D;
-  --secondary-color:#0F172A;    /* navy profundo */
-  --accent-color:#C5A049;       /* dourado sutil para detalhes */
+  /* Paleta joalheria: charcoal + dourado envelhecido + dourado claro */
+  --primary-color:#B08D57;      /* dourado envelhecido */
+  --primary-strong:#8F7145;
+  --secondary-color:#1C1B1F;    /* charcoal/preto suave */
+  --accent-color:#D4AF37;       /* dourado claro para detalhes */
   --text-color:#111827;         /* grafite */
-  --light:#F5F7FB;              /* fundo claro frio */
-  --light-2:#E5E7EB;
-  --border-color:#E5E7EB;
+  --light:#F7F5F1;              /* fundo claro quente (marfim) */
+  --light-2:#E9E4DA;
+  --border-color:#E5E0D5;
   --success-color:#16a34a;
   --error-color:#e11d48;
 }
@@ -68,9 +68,9 @@ header{
 .category-btn i{opacity:.95}
 .category-btn:hover{background:rgba(255,255,255,.12)}
 .category-btn.active{
-  background:linear-gradient(135deg,var(--primary-color),#0f766e);
+  background:linear-gradient(135deg,var(--primary-color),var(--primary-strong));
   border-color:transparent;
-  box-shadow:0 6px 18px rgba(14,165,166,.25);
+  box-shadow:0 6px 18px rgba(176,141,87,.3);
 }
 
 /* Hero */
@@ -103,7 +103,10 @@ header{
 .product-img{width:100%;height:240px;object-fit:cover;background:#f8fafc}
 .product-info{padding:1rem 1rem 1.1rem}
 .product-name{font-family:'Montserrat',sans-serif;font-size:1.05rem;font-weight:700;margin-bottom:.45rem;color:var(--text-color)}
+.product-details{font-size:.78rem;color:var(--primary-strong);font-weight:700;letter-spacing:.02em;margin-bottom:.4rem;text-transform:uppercase}
 .product-description{font-size:.9rem;margin-bottom:.95rem;color:#6b7280}
+.product-tag{display:inline-block;font-size:.75rem;font-weight:700;padding:.3rem .65rem;border-radius:999px;margin-bottom:.8rem}
+.product-tag.tag-encomenda{background:#FAF0DC;color:#8A5A00}
 .product-price{font-size:1.35rem;color:var(--primary-color);margin-bottom:1rem;font-weight:800}
 
 .product-button{
@@ -167,7 +170,7 @@ header{
   transition:border-color .2s, box-shadow .2s;background:#fff;
 }
 .form-group input:focus,.form-group select:focus,.form-group textarea:focus{
-  border-color:var(--primary-color);box-shadow:0 0 0 3px rgba(14,165,166,.18);outline:none
+  border-color:var(--primary-color);box-shadow:0 0 0 3px rgba(176,141,87,.2);outline:none
 }
 .form-group input.error,.form-group textarea.error,.form-group select.error{
   border-color:var(--error-color)!important;box-shadow:0 0 0 3px rgba(225,29,72,.2)!important
@@ -182,7 +185,7 @@ header{
 }
 .payment-option:hover{background:#f8fafc}
 .payment-option input[type="radio"]{width:auto}
-.payment-option.selected{border-color:var(--primary-color);background:#ecfeff}
+.payment-option.selected{border-color:var(--primary-color);background:#FAF5EC}
 
 #troco-container{display:none;margin-top:1rem;padding:1rem;background:#fff;border-radius:.6rem;border:1px solid var(--border-color)}
 .delivery-fee-notice{font-size:.85rem;text-align:center;color:#6b7280;background:#fff;padding:.55rem;border-radius:.6rem;margin:1.2rem 0}
@@ -191,6 +194,14 @@ header{
 .cart-summary{margin:1.2rem 0;border-top:1px solid var(--border-color);padding-top:1.2rem}
 .summary-line{display:flex;justify-content:space-between;margin-bottom:.5rem;font-size:1rem}
 .summary-line.total{font-size:1.2rem;font-weight:800;color:var(--primary-color);margin-top:1rem}
+
+.gift-wrap-option{
+  display:flex;align-items:center;gap:.6rem;padding:.75rem;border:1px solid var(--border-color);border-radius:.6rem;
+  margin-bottom:1rem;cursor:pointer;background:#fff;font-size:.92rem;font-weight:600;transition:border-color .2s,background .2s;
+}
+.gift-wrap-option:hover{border-color:var(--primary-color);background:#FAF5EC}
+.gift-wrap-option input[type="checkbox"]{width:auto;accent-color:var(--primary-color)}
+.gift-wrap-option i{color:var(--primary-strong)}
 
 .coupon-container{display:flex;gap:.5rem;margin-bottom:.5rem}
 #coupon-input{flex-grow:1;border:1px solid var(--border-color);border-radius:.6rem;padding:.75rem;font-size:1rem}
@@ -221,12 +232,12 @@ header{
 .view-cart-banner p{margin:0;font-weight:800}
 .view-cart-banner-btn{
   background:var(--primary-color);color:#fff;border:none;padding:.75rem 1.4rem;border-radius:999px;font-weight:800;cursor:pointer;
-  box-shadow:0 8px 20px rgba(14,165,166,.22);transition:transform .15s ease, background .2s ease;
+  box-shadow:0 8px 20px rgba(176,141,87,.28);transition:transform .15s ease, background .2s ease;
 }
 .view-cart-banner-btn:hover{background:var(--primary-strong);transform:translateY(-1px)}
 
 /* Footer */
-footer{background:#0B1220;color:#fff;text-align:center;padding:2rem}
+footer{background:var(--secondary-color);color:#fff;text-align:center;padding:2rem}
 
 /* Responsivo */
 @media (min-width:768px){

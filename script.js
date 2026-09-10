@@ -1,12 +1,12 @@
 // ─── FIREBASE CONFIG ──────────────────────────────────────────────────────────
 // TODO: preencher com as credenciais do Firebase deste projeto
 const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyDWjMVhV-nSfQ4GKdDwojfS-ztMDHk4TUA",
+  authDomain: "pg-semijoias.firebaseapp.com",
+  projectId: "pg-semijoias",
+  storageBucket: "pg-semijoias.firebasestorage.app",
+  messagingSenderId: "255257308436",
+  appId: "1:255257308436:web:f08fe6e53c98bf7f8de601"
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const viewCartBannerBtn = document.querySelector(".view-cart-banner-btn");
 
     // Seletores para o sistema de filtro
-    const categoryBtns = document.querySelectorAll(".category-btn");
+    const categoriesBar = document.querySelector(".categories-bar");
     const searchInput = document.querySelector(".search-input");
 
     // --- CARREGAR PRODUTOS DO FIREBASE ---
@@ -61,18 +61,40 @@ document.addEventListener("DOMContentLoaded", async () => {
         console.error("Erro ao carregar cupons do Firebase:", e);
     }
 
+    // --- CARREGAR CATEGORIAS DO FIREBASE ---
+    // A barra de categorias da loja é montada a partir da coleção "categorias":
+    // basta cadastrar/editar categorias pelo admin, sem precisar mexer neste arquivo.
+    const CATEGORIAS_PADRAO = [
+        { id: "anéis", nome: "Anéis", icone: "fa-ring" },
+        { id: "pulseiras", nome: "Pulseiras", icone: "fa-circle-notch" },
+        { id: "brincos", nome: "Brincos", icone: "fa-gem" },
+    ];
+    let categorias = [];
+    try {
+        const categoriasSnap = await db.collection("categorias").get();
+        categorias = categoriasSnap.docs
+            .map((d) => ({ ...d.data() }))
+            .filter((c) => c.id !== "all"); // "Todos" já é gerado automaticamente
+    } catch (e) {
+        console.error("Erro ao carregar categorias do Firebase:", e);
+    }
+    if (!categorias.length) categorias = CATEGORIAS_PADRAO;
+
     // --- CARREGAR CONFIGURAÇÕES DA LOJA DO FIREBASE ---
     const CONFIG_PADRAO = {
-        nomeLoja: "RA Moda Masculina",
+        nomeLoja: "Joalheria",
         whatsapp: "558182362638",
         retiradaDias: [0, 1, 2, 3, 4, 5, 6],
         retiradaHoraInicio: "08:00",
         retiradaHoraFim: "18:00",
         retiradaIntervalo: 60,
         bannerUrl: "",
-        corPrimaria: "#0EA5A6",
-        corSecundaria: "#0F172A",
-        corDestaque: "#C5A049",
+        corPrimaria: "#B08D57",
+        corSecundaria: "#1C1B1F",
+        corDestaque: "#D4AF37",
+        heroTag: "Coleção Exclusiva",
+        heroTitulo: "Peças feitas para brilhar",
+        heroSubtitulo: "Joias selecionadas com carinho para todos os momentos",
     };
     let configLoja = { ...CONFIG_PADRAO };
     try {
@@ -98,6 +120,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const logoTitleEl = document.querySelector(".logo h1");
         if (logoTitleEl) logoTitleEl.textContent = configLoja.nomeLoja;
+
+        const heroTagEl = document.querySelector(".hero-tag"),
+            heroTituloEl = document.querySelector(".hero-content h2"),
+            heroSubtituloEl = document.querySelector(".hero-content p");
+        if (heroTagEl && configLoja.heroTag) heroTagEl.textContent = configLoja.heroTag;
+        if (heroTituloEl && configLoja.heroTitulo) heroTituloEl.textContent = configLoja.heroTitulo;
+        if (heroSubtituloEl && configLoja.heroSubtitulo) heroSubtituloEl.textContent = configLoja.heroSubtitulo;
 
         const footerEl = document.querySelector("footer p");
         if (footerEl) {
@@ -183,6 +212,23 @@ document.addEventListener("DOMContentLoaded", async () => {
         flyingImg.addEventListener("transitionend", () => flyingImg.remove());
     };
 
+    // Monta a barra de categorias a partir da coleção "categorias" do Firestore
+    const renderCategorias = () => {
+        const botaoTodos = `
+            <button class="category-btn active" data-category="all">
+                <i class="fa-solid fa-border-all" aria-hidden="true"></i> Todos
+            </button>`;
+        const botoesCategorias = categorias
+            .map(
+                (c) => `
+            <button class="category-btn" data-category="${c.id}">
+                <i class="fa-solid ${c.icone || "fa-gem"}" aria-hidden="true"></i> ${c.nome}
+            </button>`,
+            )
+            .join("");
+        categoriesBar.innerHTML = botaoTodos + botoesCategorias;
+    };
+
     // Função para filtrar e mostrar produtos
     const filtrarEMostrarProdutos = () => {
         let produtosFiltrados = produtos;
@@ -215,19 +261,28 @@ document.addEventListener("DOMContentLoaded", async () => {
                     `;
         } else {
             container.innerHTML = produtosFiltrados
-                .map(
-                    (p) => `
+                .map((p) => {
+                    const detalhes = [p.material, p.pedra, p.tamanho]
+                        .filter(Boolean)
+                        .join(" · ");
+                    const tagEncomenda =
+                        p.disponibilidade === "encomenda"
+                            ? `<span class="product-tag tag-encomenda">Sob encomenda${p.prazoDias ? ` · ${p.prazoDias} dias` : ""}</span>`
+                            : "";
+                    return `
                         <div class="product-card" data-id="${p.id}">
-                            <img class="product-img" src="${p.imagem}" alt="${p.nome}">
+                            <img class="product-img" src="${p.imagem}" alt="${p.nome}" loading="lazy">
                             <div class="product-info">
                                 <h3 class="product-name">${p.nome}</h3>
+                                ${detalhes ? `<p class="product-details">${detalhes}</p>` : ""}
                                 <p class="product-description">${p.descricao}</p>
+                                ${tagEncomenda}
                                 <p class="product-price">${formatarMoeda(p.preco)}</p>
                                 <button class="product-button">Comprar</button>
                             </div>
                         </div>
-                    `,
-                )
+                    `;
+                })
                 .join("");
         }
     };
@@ -440,12 +495,19 @@ document.addEventListener("DOMContentLoaded", async () => {
                 discountAmount,
             )})`;
         }
+
+        const personalizacao = document.getElementById("personalizacao-input")?.value.trim();
+        const embrulharPresente = document.getElementById("gift-wrap-checkbox")?.checked;
+        let extrasInfo = "";
+        if (personalizacao) extrasInfo += `\n*Gravação/Personalização:* ${personalizacao}`;
+        if (embrulharPresente) extrasInfo += `\n*Embalagem para presente:* Sim`;
+
         const total = subtotal - discountAmount;
         let mensagem = `*-- NOVO PEDIDO ${configLoja.nomeLoja} --*\n\n*Itens:*\n${itensPedido}\n\n*Subtotal:* ${formatarMoeda(
             subtotal,
         )}${cupomInfo}\n*Total:* ${formatarMoeda(
             total,
-        )}\n\n-------------------------\n\n`;
+        )}${extrasInfo}\n\n-------------------------\n\n`;
 
         if (tipoEntrega === "delivery") {
             const nome = document.getElementById("delivery-name").value;
@@ -462,7 +524,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     ? ` (Troco para R$ ${troco})`
                     : " (Não precisa de troco)";
             }
-            mensagem += `*Tipo de Pedido:* Entrega\n\n*Nome:* ${nome}\n*Telefone:* ${phone}\n*Endereço:* ${address}\n\n${paymentInfo}`;
+            mensagem += `*Tipo de Pedido:* Entrega (Moto)\n\n*Nome:* ${nome}\n*Telefone:* ${phone}\n*Endereço:* ${address}\n\n${paymentInfo}`;
         } else {
             const nome = document.getElementById("pickup-name").value;
             const dataInput = document.getElementById("pickup-date").value;
@@ -485,18 +547,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     finishOrderBtn.addEventListener("click", finalizarPedido);
     viewCartBannerBtn.addEventListener("click", abrirCarrinho);
 
-    // Event listener para botões de categoria
-    categoryBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-            // Remove classe active de todos os botões
-            categoryBtns.forEach((b) => b.classList.remove("active"));
-            // Adiciona classe active no botão clicado
-            btn.classList.add("active");
-            // Atualiza categoria ativa
-            categoriaAtiva = btn.dataset.category;
-            // Filtra e mostra produtos
-            filtrarEMostrarProdutos();
-        });
+    // Event listener para botões de categoria (delegado, pois os botões são gerados dinamicamente)
+    categoriesBar.addEventListener("click", (e) => {
+        const btn = e.target.closest(".category-btn");
+        if (!btn) return;
+        // Remove classe active de todos os botões
+        categoriesBar
+            .querySelectorAll(".category-btn")
+            .forEach((b) => b.classList.remove("active"));
+        // Adiciona classe active no botão clicado
+        btn.classList.add("active");
+        // Atualiza categoria ativa
+        categoriaAtiva = btn.dataset.category;
+        // Filtra e mostra produtos
+        filtrarEMostrarProdutos();
     });
 
     // Event listener para campo de busca
@@ -567,6 +631,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
 
     // --- INICIALIZAÇÃO ---
+    renderCategorias();
     filtrarEMostrarProdutos();
     atualizarCarrinho();
 });

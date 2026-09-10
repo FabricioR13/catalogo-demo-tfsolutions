@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin – RA Moda Masculina</title>
+  <title>Admin – PG Semi Joias</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
     :root {
@@ -164,7 +164,7 @@
 <div id="login-screen">
   <div style="text-align:center">
     <i class="fa-solid fa-shield-halved" style="font-size:2.2rem;color:var(--gold);margin-bottom:10px;display:block"></i>
-    <h1>RA Moda Masculina Admin</h1>
+    <h1>PG Semi Joias Admin</h1>
     <p style="margin-top:6px">Acesso restrito</p>
   </div>
   <div class="login-box">
@@ -185,7 +185,7 @@
 
 <div id="app">
   <div class="topbar">
-    <div class="topbar-brand"><i class="fa-solid fa-user-tie"></i> RA Moda Masculina Admin</div>
+    <div class="topbar-brand" id="topbar-brand-nome"><i class="fa-solid fa-gem"></i> Joalheria Admin</div>
     <div class="topbar-right">
       <span style="font-size:.8rem;color:var(--muted)" id="topbar-count"></span>
       <button class="logout-btn" onclick="fazerLogout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair</button>
@@ -338,11 +338,23 @@
       <div class="form-grid" style="max-width:640px">
         <div class="form-group full">
           <label>Nome da loja</label>
-          <input type="text" id="config-nome-loja" placeholder="Ex: RA Moda Masculina">
+          <input type="text" id="config-nome-loja" placeholder="Ex: Joias da Ana">
         </div>
         <div class="form-group full">
           <label>WhatsApp para receber pedidos <small style="color:var(--muted)">(DDI + DDD + número, só números, ex: 5581999999999)</small></label>
           <input type="text" id="config-whatsapp" placeholder="5581999999999">
+        </div>
+        <div class="form-group full">
+          <label>Texto de destaque (badge acima do banner)</label>
+          <input type="text" id="config-hero-tag" placeholder="Ex: Coleção Exclusiva">
+        </div>
+        <div class="form-group full">
+          <label>Título do banner</label>
+          <input type="text" id="config-hero-titulo" placeholder="Ex: Peças feitas para brilhar">
+        </div>
+        <div class="form-group full">
+          <label>Subtítulo do banner</label>
+          <input type="text" id="config-hero-subtitulo" placeholder="Ex: Joias selecionadas com carinho para todos os momentos">
         </div>
         <div class="form-group full">
           <label>Dias disponíveis para retirada</label>
@@ -396,15 +408,15 @@
           <div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:4px">
             <div class="form-group">
               <label style="font-size:.75rem">Cor primária <small style="color:var(--muted)">(botões e destaques)</small></label>
-              <input type="color" id="config-cor-primaria" value="#0EA5A6">
+              <input type="color" id="config-cor-primaria" value="#B08D57">
             </div>
             <div class="form-group">
               <label style="font-size:.75rem">Cor secundária <small style="color:var(--muted)">(fundos escuros)</small></label>
-              <input type="color" id="config-cor-secundaria" value="#0F172A">
+              <input type="color" id="config-cor-secundaria" value="#1C1B1F">
             </div>
             <div class="form-group">
               <label style="font-size:.75rem">Cor de destaque <small style="color:var(--muted)">(categoria ativa)</small></label>
-              <input type="color" id="config-cor-destaque" value="#C5A049">
+              <input type="color" id="config-cor-destaque" value="#D4AF37">
             </div>
           </div>
         </div>
@@ -424,9 +436,23 @@
     <h2 id="modal-titulo"><i class="fa-solid fa-box"></i> Produto</h2>
     <div class="form-grid">
       <input type="hidden" id="form-id">
-      <div class="form-group full"><label>Nome do produto *</label><input type="text" id="form-nome" placeholder="Ex: Camiseta Polo Levi's"></div>
+      <div class="form-group full"><label>Nome do produto *</label><input type="text" id="form-nome" placeholder="Ex: Anel Solitário Prata 925"></div>
       <div class="form-group"><label>Categoria *</label><select id="form-categoria"><option value="">Selecione...</option></select></div>
       <div class="form-group"><label>Preço (R$) *</label><input type="number" id="form-preco" placeholder="0.00" step="0.01" min="0"></div>
+      <div class="form-group"><label>Material</label><input type="text" id="form-material" placeholder="Ex: Prata 925, Folheado a ouro"></div>
+      <div class="form-group"><label>Pedra / detalhe</label><input type="text" id="form-pedra" placeholder="Ex: Zircônia, Pérola (opcional)"></div>
+      <div class="form-group"><label>Tamanho / aro</label><input type="text" id="form-tamanho" placeholder="Ex: Aro 18 (opcional)"></div>
+      <div class="form-group">
+        <label>Disponibilidade</label>
+        <select id="form-disponibilidade" onchange="alternarPrazoEncomenda()">
+          <option value="pronta">Pronta entrega</option>
+          <option value="encomenda">Sob encomenda</option>
+        </select>
+      </div>
+      <div class="form-group" id="form-prazo-container" style="display:none">
+        <label>Prazo (dias úteis)</label>
+        <input type="number" id="form-prazo" placeholder="Ex: 7" min="0">
+      </div>
 
       <!-- CAMPO DE IMAGEM COM UPLOAD -->
       <div class="form-group full">
@@ -459,7 +485,7 @@
         </div>
       </div>
 
-      <div class="form-group full"><label>Descrição</label><textarea id="form-descricao" placeholder="Descrição, tamanhos disponíveis, tecido..."></textarea></div>
+      <div class="form-group full"><label>Descrição</label><textarea id="form-descricao" placeholder="Descrição, acabamento, cuidados com a peça..."></textarea></div>
       <div class="form-group full" style="flex-direction:row;gap:20px;align-items:center">
         <label class="toggle-row"><input type="checkbox" id="form-ativo" checked> Produto ativo (visível na loja)</label>
         <label class="toggle-row"><input type="checkbox" id="form-destaque"> Destaque</label>
@@ -541,12 +567,12 @@
 <script>
 // TODO: preencher com as credenciais do Firebase deste projeto
 const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyDWjMVhV-nSfQ4GKdDwojfS-ztMDHk4TUA",
+  authDomain: "pg-semijoias.firebaseapp.com",
+  projectId: "pg-semijoias",
+  storageBucket: "pg-semijoias.firebasestorage.app",
+  messagingSenderId: "255257308436",
+  appId: "1:255257308436:web:f08fe6e53c98bf7f8de601"
 };
 
 firebase.initializeApp(firebaseConfig);
@@ -647,10 +673,10 @@ function mostrarTabela(lista) {
       <td>${p.imagem ? `<img class="prod-img" src="${p.imagem}" alt="${p.nome}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ""}
           <div class="prod-img-placeholder" ${p.imagem ? "style='display:none'" : ""}><i class="fa-solid fa-image"></i></div></td>
       <td style="color:var(--muted);font-size:.8rem">${p.id || p.docId}</td>
-      <td style="max-width:220px"><strong>${p.nome}</strong>${p.descricao ? `<br><span style="color:var(--muted);font-size:.76rem">${p.descricao.substring(0,60)}${p.descricao.length>60?'…':''}</span>` : ''}</td>
+      <td style="max-width:220px"><strong>${p.nome}</strong>${[p.material,p.pedra,p.tamanho].filter(Boolean).length ? `<br><span style="color:var(--gold);font-size:.74rem;font-weight:600">${[p.material,p.pedra,p.tamanho].filter(Boolean).join(' · ')}</span>` : ''}${p.descricao ? `<br><span style="color:var(--muted);font-size:.76rem">${p.descricao.substring(0,60)}${p.descricao.length>60?'…':''}</span>` : ''}</td>
       <td><span style="font-size:.8rem;color:var(--muted)">${p.categoria || '–'}</span></td>
       <td style="font-weight:700;color:var(--gold)">R$ ${Number(p.preco||0).toFixed(2).replace('.',',')}</td>
-      <td>${p.ativo !== false ? '<span class="badge badge-ativo">Ativo</span>' : '<span class="badge badge-inativo">Inativo</span>'}${p.destaque ? ' <span class="badge badge-destaque">★ Destaque</span>' : ''}</td>
+      <td>${p.ativo !== false ? '<span class="badge badge-ativo">Ativo</span>' : '<span class="badge badge-inativo">Inativo</span>'}${p.destaque ? ' <span class="badge badge-destaque">★ Destaque</span>' : ''}${p.disponibilidade === 'encomenda' ? ' <span class="badge" style="background:#2a2205;color:var(--blue)">Sob encomenda</span>' : ''}</td>
       <td><div class="actions-cell">
         <button class="btn btn-ghost btn-sm" onclick="abrirModalEditar('${p.docId}')"><i class="fa-solid fa-pen"></i></button>
         <button class="btn btn-danger btn-sm" onclick="confirmarExclusao('produto','${p.docId}','${p.nome.replace(/'/g,"\\'")}')"><i class="fa-solid fa-trash"></i></button>
@@ -754,12 +780,23 @@ document.getElementById("config-banner-imagem-file").addEventListener("change", 
 });
 
 // ── CRUD PRODUTOS ─────────────────────────────────────────────────────────
+function alternarPrazoEncomenda() {
+  const encomenda = document.getElementById("form-disponibilidade").value === "encomenda";
+  document.getElementById("form-prazo-container").style.display = encomenda ? "flex" : "none";
+}
+
 function abrirModalCriar() {
   document.getElementById("modal-titulo").innerHTML = '<i class="fa-solid fa-plus"></i> Novo Produto';
   document.getElementById("form-id").value       = "";
   document.getElementById("form-nome").value     = "";
   document.getElementById("form-categoria").value= "";
   document.getElementById("form-preco").value    = "";
+  document.getElementById("form-material").value = "";
+  document.getElementById("form-pedra").value    = "";
+  document.getElementById("form-tamanho").value  = "";
+  document.getElementById("form-disponibilidade").value = "pronta";
+  document.getElementById("form-prazo").value    = "";
+  alternarPrazoEncomenda();
   document.getElementById("form-imagem").value   = "";
   document.getElementById("form-descricao").value= "";
   document.getElementById("form-ativo").checked  = true;
@@ -775,6 +812,12 @@ function abrirModalEditar(docId) {
   document.getElementById("form-id").value           = docId;
   document.getElementById("form-nome").value         = p.nome || "";
   document.getElementById("form-preco").value        = p.preco || "";
+  document.getElementById("form-material").value     = p.material || "";
+  document.getElementById("form-pedra").value        = p.pedra || "";
+  document.getElementById("form-tamanho").value      = p.tamanho || "";
+  document.getElementById("form-disponibilidade").value = p.disponibilidade || "pronta";
+  document.getElementById("form-prazo").value        = p.prazoDias || "";
+  alternarPrazoEncomenda();
   document.getElementById("form-imagem").value       = p.imagem || "";
   document.getElementById("form-descricao").value    = p.descricao || "";
   document.getElementById("form-ativo").checked      = p.ativo !== false;
@@ -789,6 +832,13 @@ async function salvarProduto() {
   const nome      = document.getElementById("form-nome").value.trim();
   const categoria = document.getElementById("form-categoria").value;
   const preco     = parseFloat(document.getElementById("form-preco").value);
+  const material  = document.getElementById("form-material").value.trim();
+  const pedra     = document.getElementById("form-pedra").value.trim();
+  const tamanho   = document.getElementById("form-tamanho").value.trim();
+  const disponibilidade = document.getElementById("form-disponibilidade").value;
+  const prazoDias = disponibilidade === "encomenda"
+    ? (parseInt(document.getElementById("form-prazo").value, 10) || null)
+    : null;
   const descricao = document.getElementById("form-descricao").value.trim();
   const ativo     = document.getElementById("form-ativo").checked;
   const destaque  = document.getElementById("form-destaque").checked;
@@ -806,7 +856,7 @@ async function salvarProduto() {
     }
   }
 
-  const dados = { nome, categoria, preco, imagem, descricao, ativo, destaque };
+  const dados = { nome, categoria, preco, material, pedra, tamanho, disponibilidade, prazoDias, imagem, descricao, ativo, destaque };
   try {
     if (docId) {
       await db.collection("produtos").doc(docId).update(dados);
@@ -1271,16 +1321,19 @@ function renderRelatorio() {
 
 // ── CONFIGURAÇÕES ─────────────────────────────────────────────────────────
 const CONFIG_PADRAO = {
-  nomeLoja: "RA Moda Masculina",
+  nomeLoja: "Joalheria",
   whatsapp: "558182362638",
   retiradaDias: [0,1,2,3,4,5,6],
   retiradaHoraInicio: "08:00",
   retiradaHoraFim: "18:00",
   retiradaIntervalo: 60,
   bannerUrl: "",
-  corPrimaria: "#0EA5A6",
-  corSecundaria: "#0F172A",
-  corDestaque: "#C5A049"
+  corPrimaria: "#B08D57",
+  corSecundaria: "#1C1B1F",
+  corDestaque: "#D4AF37",
+  heroTag: "Coleção Exclusiva",
+  heroTitulo: "Peças feitas para brilhar",
+  heroSubtitulo: "Joias selecionadas com carinho para todos os momentos"
 };
 
 async function carregarConfiguracoes() {
@@ -1289,6 +1342,11 @@ async function carregarConfiguracoes() {
     const cfg = doc.exists ? { ...CONFIG_PADRAO, ...doc.data() } : CONFIG_PADRAO;
     document.getElementById("config-nome-loja").value  = cfg.nomeLoja;
     document.getElementById("config-whatsapp").value   = cfg.whatsapp;
+    document.getElementById("config-hero-tag").value       = cfg.heroTag || "";
+    document.getElementById("config-hero-titulo").value    = cfg.heroTitulo || "";
+    document.getElementById("config-hero-subtitulo").value = cfg.heroSubtitulo || "";
+    document.getElementById("topbar-brand-nome").innerHTML = `<i class="fa-solid fa-gem"></i> ${cfg.nomeLoja} Admin`;
+    document.title = `Admin – ${cfg.nomeLoja}`;
     document.getElementById("config-hora-inicio").value = cfg.retiradaHoraInicio;
     document.getElementById("config-hora-fim").value    = cfg.retiradaHoraFim;
     document.getElementById("config-intervalo").value   = cfg.retiradaIntervalo;
@@ -1318,6 +1376,9 @@ function resetarUploadBanner() {
 async function salvarConfiguracoes() {
   const nomeLoja  = document.getElementById("config-nome-loja").value.trim();
   const whatsapp  = document.getElementById("config-whatsapp").value.trim().replace(/\D/g, "");
+  const heroTag       = document.getElementById("config-hero-tag").value.trim();
+  const heroTitulo    = document.getElementById("config-hero-titulo").value.trim();
+  const heroSubtitulo = document.getElementById("config-hero-subtitulo").value.trim();
   const horaInicio = document.getElementById("config-hora-inicio").value;
   const horaFim    = document.getElementById("config-hora-fim").value;
   const intervalo  = parseInt(document.getElementById("config-intervalo").value, 10) || 60;
@@ -1350,7 +1411,8 @@ async function salvarConfiguracoes() {
       retiradaHoraInicio: horaInicio,
       retiradaHoraFim: horaFim,
       retiradaIntervalo: intervalo,
-      bannerUrl, corPrimaria, corSecundaria, corDestaque
+      bannerUrl, corPrimaria, corSecundaria, corDestaque,
+      heroTag, heroTitulo, heroSubtitulo
     });
     toast("Configurações salvas!", "ok");
     await carregarConfiguracoes();
