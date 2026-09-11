@@ -37,6 +37,29 @@ document.addEventListener("DOMContentLoaded", async () => {
     const bannerTotalElem = document.getElementById("banner-total");
     const viewCartBannerBtn = document.querySelector(".view-cart-banner-btn");
 
+    // Seletores do modal de detalhes do produto (carrossel de fotos)
+    const detailOverlay = document.getElementById("detail-overlay"),
+        detailModal = document.getElementById("detail-modal"),
+        detailClose = document.getElementById("detail-close"),
+        detailTrack = document.getElementById("detail-carousel-track"),
+        detailPrev = document.getElementById("detail-prev"),
+        detailNext = document.getElementById("detail-next"),
+        detailDots = document.getElementById("detail-dots"),
+        detailBadgeDestaque = document.getElementById("detail-badge-destaque"),
+        detailNomeEl = document.getElementById("detail-nome"),
+        detailDetailsEl = document.getElementById("detail-details"),
+        detailDescricaoEl = document.getElementById("detail-descricao"),
+        detailGuiaLink = document.getElementById("detail-guia-link"),
+        detailTagEl = document.getElementById("detail-tag"),
+        detailPriceEl = document.getElementById("detail-price"),
+        detailComprarBtn = document.getElementById("detail-comprar-btn");
+
+    // Seletores do modal "Guia de tamanho de anel"
+    const guiaOverlay = document.getElementById("guia-overlay"),
+        guiaModal = document.getElementById("guia-modal"),
+        guiaClose = document.getElementById("guia-close"),
+        footerGuiaLink = document.getElementById("footer-guia-link");
+
     // Seletores para o sistema de filtro
     const categoriesBar = document.querySelector(".categories-bar");
     const searchInput = document.querySelector(".search-input");
@@ -250,6 +273,139 @@ document.addEventListener("DOMContentLoaded", async () => {
         cartOverlay.classList.remove("show");
         unlockScroll();
     };
+
+    // --- MODAL DE DETALHES DO PRODUTO (carrossel de fotos) ---
+    // Mostra a foto principal + fotos extras (campo "galeria", cadastrado no admin) num
+    // carrossel, além dos detalhes do produto. Abre ao clicar na foto do card.
+    let detailFotos = [];
+    let detailIndice = 0;
+    let detailProdutoAtual = null;
+
+    const renderDetailCarrossel = () => {
+        detailTrack.innerHTML = detailFotos
+            .map((src) => `<img src="${src}" alt="${detailProdutoAtual ? detailProdutoAtual.nome : ""}">`)
+            .join("");
+        const multiplas = detailFotos.length > 1;
+        detailPrev.hidden = !multiplas;
+        detailNext.hidden = !multiplas;
+        detailDots.hidden = !multiplas;
+        if (multiplas) {
+            detailDots.innerHTML = detailFotos
+                .map((_, i) => `<span data-i="${i}"></span>`)
+                .join("");
+        }
+        atualizarPosicaoCarrossel();
+    };
+
+    const atualizarPosicaoCarrossel = () => {
+        detailTrack.style.transform = `translateX(-${detailIndice * 100}%)`;
+        detailDots.querySelectorAll("span").forEach((dot, i) => {
+            dot.classList.toggle("active", i === detailIndice);
+        });
+    };
+
+    const moverCarrossel = (delta) => {
+        if (!detailFotos.length) return;
+        detailIndice = (detailIndice + delta + detailFotos.length) % detailFotos.length;
+        atualizarPosicaoCarrossel();
+    };
+
+    const abrirDetalhe = (produtoId) => {
+        const produto = produtos.find((p) => p.id === produtoId);
+        if (!produto) return;
+        detailProdutoAtual = produto;
+        detailFotos = [produto.imagem, ...(Array.isArray(produto.galeria) ? produto.galeria : [])].filter(Boolean);
+        detailIndice = 0;
+        renderDetailCarrossel();
+
+        detailBadgeDestaque.hidden = !produto.destaque;
+        detailNomeEl.textContent = produto.nome;
+
+        const detalhes = [produto.material, produto.pedra, produto.tamanho].filter(Boolean).join(" · ");
+        if (detalhes) { detailDetailsEl.textContent = detalhes; detailDetailsEl.hidden = false; }
+        else { detailDetailsEl.hidden = true; }
+
+        detailDescricaoEl.textContent = produto.descricao || "";
+
+        const esgotado = produto.estoque !== undefined && produto.estoque !== null && Number(produto.estoque) <= 0;
+        if (esgotado) {
+            detailTagEl.textContent = "Esgotado";
+            detailTagEl.className = "product-tag tag-esgotado";
+            detailTagEl.hidden = false;
+        } else if (produto.disponibilidade === "encomenda") {
+            detailTagEl.textContent = `Sob encomenda${produto.prazoDias ? ` · ${produto.prazoDias} dias` : ""}`;
+            detailTagEl.className = "product-tag tag-encomenda";
+            detailTagEl.hidden = false;
+        } else {
+            detailTagEl.hidden = true;
+        }
+
+        // Guia de tamanhos: mostrado quando o produto parece ser um anel (categoria ou
+        // o campo "tamanho/aro" sugerem isso) — é só um atalho útil, não obrigatório.
+        const pareceAnel =
+            (produto.categoria || "").toLowerCase().includes("anel") ||
+            (produto.tamanho || "").toLowerCase().includes("aro");
+        detailGuiaLink.hidden = !pareceAnel;
+
+        detailPriceEl.textContent = formatarMoeda(produto.preco);
+        detailComprarBtn.disabled = esgotado;
+        detailComprarBtn.textContent = esgotado ? "Esgotado" : "Comprar";
+
+        detailOverlay.classList.add("show");
+        detailModal.classList.add("show");
+        lockScroll();
+    };
+
+    const fecharDetalhe = () => {
+        detailOverlay.classList.remove("show");
+        detailModal.classList.remove("show");
+        detailProdutoAtual = null;
+        unlockScroll();
+    };
+
+    detailClose.addEventListener("click", fecharDetalhe);
+    detailOverlay.addEventListener("click", fecharDetalhe);
+    detailPrev.addEventListener("click", () => moverCarrossel(-1));
+    detailNext.addEventListener("click", () => moverCarrossel(1));
+    detailDots.addEventListener("click", (e) => {
+        const dot = e.target.closest("span[data-i]");
+        if (!dot) return;
+        detailIndice = Number.parseInt(dot.dataset.i);
+        atualizarPosicaoCarrossel();
+    });
+    detailComprarBtn.addEventListener("click", () => {
+        if (!detailProdutoAtual || detailComprarBtn.disabled) return;
+        adicionarAoCarrinho(detailProdutoAtual.id, null);
+        fecharDetalhe();
+    });
+
+    // --- MODAL "GUIA DE TAMANHO DE ANEL" ---
+    const abrirGuia = (e) => {
+        if (e) e.preventDefault();
+        guiaOverlay.classList.add("show");
+        guiaModal.classList.add("show");
+        lockScroll();
+    };
+    const fecharGuia = () => {
+        guiaOverlay.classList.remove("show");
+        guiaModal.classList.remove("show");
+        unlockScroll();
+    };
+    guiaClose.addEventListener("click", fecharGuia);
+    guiaOverlay.addEventListener("click", fecharGuia);
+    footerGuiaLink.addEventListener("click", abrirGuia);
+    detailGuiaLink.addEventListener("click", abrirGuia);
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            if (guiaModal.classList.contains("show")) fecharGuia();
+            else if (detailModal.classList.contains("show")) fecharDetalhe();
+        }
+        if (detailModal.classList.contains("show") && detailFotos.length > 1) {
+            if (e.key === "ArrowLeft") moverCarrossel(-1);
+            if (e.key === "ArrowRight") moverCarrossel(1);
+        }
+    });
 
     const animacaoVoarParaCarrinho = (productCard) => {
         const productImg = productCard.querySelector(".product-img"),
@@ -670,12 +826,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     document
         .querySelector(".products-container")
         .addEventListener("click", (e) => {
+            const productCard = e.target.closest(".product-card");
+            if (!productCard) return;
             if (e.target.matches(".product-button")) {
-                const productCard = e.target.closest(".product-card");
                 adicionarAoCarrinho(
                     Number.parseInt(productCard.dataset.id),
                     productCard,
                 );
+            } else {
+                // Clicar em qualquer outra parte do card (foto, nome, descrição)
+                // abre os detalhes do produto — só o botão "Comprar" adiciona direto.
+                abrirDetalhe(Number.parseInt(productCard.dataset.id));
             }
         });
     cartBody.addEventListener("click", (e) => {

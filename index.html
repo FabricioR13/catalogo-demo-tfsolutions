@@ -216,7 +216,54 @@
 
     <footer>
         <p>2026 - PG Semi Joias. Todos os direitos reservados</p>
+        <p class="footer-guia"><a href="#" id="footer-guia-link"><i class="fa-solid fa-ruler" aria-hidden="true"></i> Guia de tamanho de anel</a></p>
     </footer>
+
+    <!-- Modal de detalhes do produto (abre ao clicar na foto do card) -->
+    <div class="info-overlay" id="detail-overlay"></div>
+    <div class="detail-modal" id="detail-modal" role="dialog" aria-modal="true" aria-label="Detalhes do produto">
+        <button class="info-close" id="detail-close" aria-label="Fechar">&times;</button>
+        <div class="detail-carousel">
+            <div class="detail-carousel-track" id="detail-carousel-track"></div>
+            <button class="detail-carousel-arrow prev" id="detail-prev" aria-label="Foto anterior" hidden><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="detail-carousel-arrow next" id="detail-next" aria-label="Próxima foto" hidden><i class="fa-solid fa-chevron-right"></i></button>
+            <div class="detail-carousel-dots" id="detail-dots" hidden></div>
+        </div>
+        <div class="detail-info">
+            <span class="detail-badge-destaque" id="detail-badge-destaque" hidden><i class="fa-solid fa-star" aria-hidden="true"></i> Destaque</span>
+            <h2 id="detail-nome"></h2>
+            <p class="detail-details" id="detail-details" hidden></p>
+            <p class="detail-descricao" id="detail-descricao"></p>
+            <a href="#" class="detail-guia-link" id="detail-guia-link" hidden><i class="fa-solid fa-ruler" aria-hidden="true"></i> Guia de tamanhos</a>
+            <p class="product-tag" id="detail-tag" hidden></p>
+            <p class="detail-price" id="detail-price"></p>
+            <button class="product-button" id="detail-comprar-btn">Comprar</button>
+        </div>
+    </div>
+
+    <!-- Modal do guia de tamanho de anel -->
+    <div class="info-overlay" id="guia-overlay"></div>
+    <div class="info-modal" id="guia-modal" role="dialog" aria-modal="true" aria-label="Guia de tamanho de anel">
+        <button class="info-close" id="guia-close" aria-label="Fechar">&times;</button>
+        <h2><i class="fa-solid fa-ruler" aria-hidden="true"></i> Guia de tamanho de anel</h2>
+        <p class="size-guide-note">Como medir em casa: enrole uma tira de papel ou um barbante ao redor do dedo (na base, onde o anel vai ficar), marque onde ele se sobrepõe e meça esse comprimento com uma régua — esse é o valor de "circunferência" na tabela. Se preferir, meça o diâmetro interno de um anel que já sirva bem. Meça no fim do dia, quando o dedo costuma estar um pouco mais inchado, para não escolher um tamanho apertado.</p>
+        <table class="size-guide-table">
+            <thead><tr><th>Aro (BR)</th><th>Diâmetro (mm)</th><th>Circunferência (mm)</th></tr></thead>
+            <tbody>
+                <tr><td>10</td><td>14,6</td><td>45,9</td></tr>
+                <tr><td>12</td><td>15,3</td><td>48,0</td></tr>
+                <tr><td>14</td><td>16,1</td><td>50,6</td></tr>
+                <tr><td>16</td><td>16,9</td><td>53,1</td></tr>
+                <tr><td>18</td><td>17,7</td><td>55,6</td></tr>
+                <tr><td>20</td><td>18,5</td><td>58,1</td></tr>
+                <tr><td>22</td><td>19,4</td><td>60,9</td></tr>
+                <tr><td>24</td><td>20,2</td><td>63,5</td></tr>
+                <tr><td>26</td><td>21,0</td><td>66,0</td></tr>
+                <tr><td>28</td><td>21,8</td><td>68,5</td></tr>
+            </tbody>
+        </table>
+        <p class="size-guide-note">Valores aproximados, seguindo a numeração brasileira mais usual. Em caso de dúvida entre dois tamanhos, vale a pena confirmar direto com a loja pelo WhatsApp antes de fechar o pedido.</p>
+    </div>
 
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
