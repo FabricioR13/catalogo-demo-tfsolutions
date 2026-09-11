@@ -136,6 +136,7 @@
     .pdv-item img, .pdv-item .pdv-item-noimg { width: 100%; height: 74px; object-fit: contain; margin-bottom: 8px; border-radius: 6px; }
     .pdv-item .pdv-item-noimg { background: var(--surface); display: flex; align-items: center; justify-content: center; color: var(--muted); border: 1px dashed var(--border); }
     .pdv-item-nome { font-size: .78rem; font-weight: 600; line-height: 1.25; height: 2.5em; overflow: hidden; }
+    .pdv-item-codigo { color: var(--gold); font-weight: 700; }
     .pdv-item-preco { font-size: .82rem; color: var(--gold); font-weight: 700; margin-top: 4px; }
     .pdv-item-estoque { font-size: .68rem; color: var(--muted); margin-top: 3px; }
     .pdv-item-estoque.esgotado { color: var(--red); font-weight: 700; }
@@ -181,12 +182,13 @@
     .comprovante-cabecalho strong { font-size: 1.05rem; color: var(--gold); display: block; margin-bottom: 4px; }
     #detalhes-venda-conteudo table th { font-size: .72rem; color: var(--muted); font-weight: 600; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
     #detalhes-venda-conteudo table td { padding: 5px 0; border-bottom: 1px solid var(--border); }
+    .print-offscreen { position: absolute; left: -9999px; top: -9999px; width: 800px; }
     @media print {
       body * { visibility: hidden; }
-      #comprovante-imprimir, #comprovante-imprimir * { visibility: visible; }
-      #comprovante-imprimir { position: fixed; top: 0; left: 0; width: 100%; padding: 24px; color: #000; background: #fff; }
-      #comprovante-imprimir .pdv-totals-row, #comprovante-imprimir table td, #comprovante-imprimir table th { color: #000 !important; }
-      #comprovante-imprimir .comprovante-cabecalho strong { color: #000 !important; }
+      .print-area, .print-area * { visibility: visible; }
+      .print-area { position: fixed !important; top: 0 !important; left: 0 !important; width: 100%; padding: 24px; color: #000; background: #fff; }
+      .print-area .pdv-totals-row, .print-area table td, .print-area table th { color: #000 !important; }
+      .print-area .comprovante-cabecalho strong { color: #000 !important; }
     }
     @media (max-width: 900px) { .pdv-layout { grid-template-columns: 1fr; } .pdv-cart { position: static; max-height: none; } }
     @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } .stats-row .stat-card { min-width: 100px; } .modal { padding: 20px; } }
@@ -253,7 +255,7 @@
         <div class="stat-card"><div class="num" id="stat-cats">–</div><div class="lbl">Categorias</div></div>
       </div>
       <div class="toolbar">
-        <input type="text" id="busca-input" placeholder="🔍 Buscar produto..." oninput="filtrar()">
+        <input type="text" id="busca-input" placeholder="🔍 Buscar produto ou código..." oninput="filtrar()">
         <select id="filtro-cat" onchange="filtrar()"><option value="">Todas categorias</option></select>
         <select id="filtro-status" onchange="filtrar()">
           <option value="">Todos status</option>
@@ -265,7 +267,7 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Imagem</th><th>ID</th><th>Nome</th><th>Categoria</th><th>Preço</th><th>Status</th><th>Ações</th></tr></thead>
+          <thead><tr><th>Imagem</th><th>Código</th><th>Nome</th><th>Categoria</th><th>Preço</th><th>Status</th><th>Ações</th></tr></thead>
           <tbody id="tabela-corpo"><tr><td colspan="7"><div class="loader"><i class="fa-solid fa-spinner"></i> Carregando...</div></td></tr></tbody>
         </table>
       </div>
@@ -372,6 +374,7 @@
     <div id="tab-relatorio" class="tab-panel">
       <div class="toolbar">
         <input type="month" id="relatorio-mes" onchange="carregarRelatorio()">
+        <button class="btn btn-ghost" onclick="imprimirRelatorioMensal()"><i class="fa-solid fa-print"></i> Imprimir relatório</button>
       </div>
       <div class="stats-row">
         <div class="stat-card"><div class="num" id="relatorio-stat-qtd">–</div><div class="lbl">Vendas no mês</div></div>
@@ -598,6 +601,9 @@
   </div>
 </div>
 
+<!-- Área usada só para gerar o relatório mensal impresso (imprimirRelatorioMensal) — fica fora da tela normal -->
+<div id="relatorio-imprimir" class="print-area print-offscreen"></div>
+
 <!-- MODAL PRODUTO -->
 <div class="modal-overlay" id="modal-produto">
   <div class="modal">
@@ -606,6 +612,7 @@
     <div class="form-grid">
       <input type="hidden" id="form-id">
       <div class="form-group full"><label>Nome do produto *</label><input type="text" id="form-nome" placeholder="Ex: Anel Solitário Prata 925"></div>
+      <div class="form-group full"><label>Código do produto <small style="color:var(--muted)">(opcional — seu próprio código/etiqueta, para bater com a peça física na hora de separar o pedido. Ex: AN01. Se deixar em branco, o sistema usa o número #do produto como código)</small></label><input type="text" id="form-codigo" placeholder="Ex: AN01"></div>
       <div class="form-group"><label>Categoria *</label><select id="form-categoria"><option value="">Selecione...</option></select></div>
       <div class="form-group"><label>Preço (R$) *</label><input type="number" id="form-preco" placeholder="0.00" step="0.01" min="0"></div>
       <div class="form-group"><label>Material</label><input type="text" id="form-material" placeholder="Ex: Prata 925, Folheado a ouro"></div>
@@ -872,7 +879,7 @@ function filtrar() {
   const cat    = document.getElementById("filtro-cat").value;
   const status = document.getElementById("filtro-status").value;
   let lista = [...todosProdutos];
-  if (busca)  lista = lista.filter(p => p.nome.toLowerCase().includes(busca) || (p.descricao||"").toLowerCase().includes(busca));
+  if (busca)  lista = lista.filter(p => p.nome.toLowerCase().includes(busca) || (p.descricao||"").toLowerCase().includes(busca) || (p.codigo||"").toLowerCase().includes(busca) || String(p.id||"").includes(busca));
   if (cat)    lista = lista.filter(p => (p.categoria||"") === cat);
   if (status === "ativo")    lista = lista.filter(p => p.ativo !== false);
   if (status === "inativo")  lista = lista.filter(p => p.ativo === false);
@@ -890,7 +897,7 @@ function mostrarTabela(lista) {
     <tr>
       <td>${p.imagem ? `<img class="prod-img" src="${p.imagem}" alt="${p.nome}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ""}
           <div class="prod-img-placeholder" ${p.imagem ? "style='display:none'" : ""}><i class="fa-solid fa-image"></i></div></td>
-      <td style="color:var(--muted);font-size:.8rem">${p.id || p.docId}</td>
+      <td><span style="font-weight:700;color:var(--gold);font-size:.82rem">${p.codigo || ('#' + (p.id || p.docId))}</span></td>
       <td style="max-width:220px"><strong>${p.nome}</strong>${[p.material,p.pedra,p.tamanho].filter(Boolean).length ? `<br><span style="color:var(--gold);font-size:.74rem;font-weight:600">${[p.material,p.pedra,p.tamanho].filter(Boolean).join(' · ')}</span>` : ''}${p.descricao ? `<br><span style="color:var(--muted);font-size:.76rem">${p.descricao.substring(0,60)}${p.descricao.length>60?'…':''}</span>` : ''}</td>
       <td><span style="font-size:.8rem;color:var(--muted)">${p.categoria || '–'}</span></td>
       <td style="font-weight:700;color:var(--gold)">R$ ${Number(p.preco||0).toFixed(2).replace('.',',')}</td>
@@ -1220,6 +1227,9 @@ function abrirModalCriar() {
   document.getElementById("modal-titulo").innerHTML = '<i class="fa-solid fa-plus"></i> Novo Produto';
   document.getElementById("form-id").value       = "";
   document.getElementById("form-nome").value     = "";
+  document.getElementById("form-codigo").value   = "";
+  const proximoId = todosProdutos.length ? Math.max(...todosProdutos.map(p => Number(p.id)||0)) + 1 : 1;
+  document.getElementById("form-codigo").placeholder = `Ex: AN01 (em branco = código automático #${proximoId})`;
   document.getElementById("form-categoria").value= "";
   document.getElementById("form-preco").value    = "";
   document.getElementById("form-material").value = "";
@@ -1245,6 +1255,8 @@ function abrirModalEditar(docId) {
   document.getElementById("modal-titulo").innerHTML  = '<i class="fa-solid fa-pen"></i> Editar Produto';
   document.getElementById("form-id").value           = docId;
   document.getElementById("form-nome").value         = p.nome || "";
+  document.getElementById("form-codigo").value       = p.codigo || "";
+  document.getElementById("form-codigo").placeholder = `Ex: AN01 (em branco = código automático #${p.id})`;
   document.getElementById("form-preco").value        = p.preco || "";
   document.getElementById("form-material").value     = p.material || "";
   document.getElementById("form-pedra").value        = p.pedra || "";
@@ -1267,6 +1279,7 @@ function abrirModalEditar(docId) {
 async function salvarProduto() {
   const docId     = document.getElementById("form-id").value;
   const nome      = document.getElementById("form-nome").value.trim();
+  const codigo    = document.getElementById("form-codigo").value.trim();
   const categoria = document.getElementById("form-categoria").value;
   const preco     = parseFloat(document.getElementById("form-preco").value);
   const material  = document.getElementById("form-material").value.trim();
@@ -1286,6 +1299,12 @@ async function salvarProduto() {
 
   if (!nome || !categoria || isNaN(preco)) { toast("Preencha nome, categoria e preço.", "err"); return; }
 
+  // Código é opcional, mas se preenchido precisa ser único (evita confundir produtos na hora de separar o pedido)
+  if (codigo) {
+    const codigoDuplicado = todosProdutos.some(p => p.docId !== docId && (p.codigo || "").trim().toLowerCase() === codigo.toLowerCase());
+    if (codigoDuplicado) { toast(`Já existe outro produto com o código "${codigo}". Escolha um código diferente.`, "err"); return; }
+  }
+
   // Resolve imagem: recorte manual (já pronto) > upload com recorte automático > URL
   let imagem = document.getElementById("form-imagem").value.trim();
   if (_imagemProdutoDataUrl) {
@@ -1299,7 +1318,7 @@ async function salvarProduto() {
     }
   }
 
-  const dados = { nome, categoria, preco, material, pedra, tamanho, tamanhos, disponibilidade, prazoDias, estoque, imagem, galeria: _galeriaAtual, descricao, ativo, destaque };
+  const dados = { nome, codigo, categoria, preco, material, pedra, tamanho, tamanhos, disponibilidade, prazoDias, estoque, imagem, galeria: _galeriaAtual, descricao, ativo, destaque };
   try {
     if (docId) {
       await db.collection("produtos").doc(docId).update(dados);
@@ -1498,7 +1517,7 @@ function renderPdvGrid() {
   const grid = document.getElementById("pdv-grid");
   const busca = (document.getElementById("pdv-busca")?.value || "").toLowerCase();
   let lista = todosProdutos.filter(p => p.ativo !== false);
-  if (busca) lista = lista.filter(p => p.nome.toLowerCase().includes(busca));
+  if (busca) lista = lista.filter(p => p.nome.toLowerCase().includes(busca) || (p.codigo||"").toLowerCase().includes(busca));
   if (!lista.length) {
     grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><i class="fa-solid fa-box-open"></i><p>Nenhum produto encontrado.</p></div>`;
     return;
@@ -1510,7 +1529,7 @@ function renderPdvGrid() {
     <div class="pdv-item${esgotado ? ' pdv-item-esgotado' : ''}" onclick="pdvAdicionarItem('${p.docId}')">
       ${p.imagem ? `<img src="${p.imagem}" alt="${p.nome}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ""}
       <div class="pdv-item-noimg" ${p.imagem ? "style='display:none'" : ""}><i class="fa-solid fa-image"></i></div>
-      <div class="pdv-item-nome">${p.nome}</div>
+      <div class="pdv-item-nome">${p.codigo ? `<span class="pdv-item-codigo">${p.codigo}</span> ` : ""}${p.nome}</div>
       <div class="pdv-item-preco">R$ ${Number(p.preco||0).toFixed(2).replace('.',',')}</div>
       ${temEstoque ? `<div class="pdv-item-estoque${esgotado ? ' esgotado' : ''}">${esgotado ? 'Esgotado' : `Estoque: ${p.estoque}`}</div>` : ""}
     </div>`;
@@ -1834,7 +1853,7 @@ function abrirDetalhesVenda(docId, origem) {
   }).join("") || `<div class="pdv-totals-row"><span style="color:var(--muted)">Sem forma de pagamento registrada</span></div>`;
 
   document.getElementById("detalhes-venda-conteudo").innerHTML = `
-    <div id="comprovante-imprimir">
+    <div id="comprovante-imprimir" class="print-area">
       <div class="comprovante-cabecalho">
         <strong>${_nomeLojaAtual}</strong>
         <div style="font-size:.75rem;color:var(--muted)">Comprovante de venda — não é documento fiscal</div>
@@ -1859,6 +1878,71 @@ function abrirDetalhesVenda(docId, origem) {
 }
 
 function imprimirComprovante() {
+  window.print();
+}
+
+// ── RELATÓRIO MENSAL IMPRESSO ───────────────────────────────────────────────
+// Monta um resumo do mês (igual aos cards/tabela já exibidos na aba Relatório)
+// dentro de #relatorio-imprimir e abre a impressão do navegador — mesmo padrão
+// já usado no comprovante de venda individual (ver imprimirComprovante acima).
+function imprimirRelatorioMensal() {
+  const mesStr = document.getElementById("relatorio-mes").value || mesAtualStr();
+  const [ano, mes] = mesStr.split("-").map(Number);
+  const nomeMes = new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+  const totalMes = vendasRelatorio.reduce((s,v) => s + Number(v.total||0), 0);
+  const ticketMedio = vendasRelatorio.length ? totalMes / vendasRelatorio.length : 0;
+
+  const totaisPorForma = {};
+  PAG_ORDEM.forEach(f => totaisPorForma[f] = 0);
+  vendasRelatorio.forEach(v => {
+    (Array.isArray(v.pagamentos) ? v.pagamentos : []).forEach(p => {
+      if (totaisPorForma[p.forma] === undefined) totaisPorForma[p.forma] = 0;
+      totaisPorForma[p.forma] += Number(p.valor || 0);
+    });
+  });
+  const pagamentosHtml = Object.keys(totaisPorForma)
+    .filter(f => totaisPorForma[f] > 0)
+    .sort((a,b) => PAG_ORDEM.indexOf(a) - PAG_ORDEM.indexOf(b))
+    .map(f => `<div class="pdv-totals-row"><span>${PAG_LABEL[f] || f}</span><span>R$ ${totaisPorForma[f].toFixed(2).replace('.',',')}</span></div>`)
+    .join("") || `<div class="pdv-totals-row"><span style="color:var(--muted)">Sem vendas registradas neste período</span></div>`;
+
+  const linhasTabela = vendasRelatorio.map(v => {
+    const dt = v.criadoEm?.toDate ? v.criadoEm.toDate() : null;
+    const dataStr = dt ? dt.toLocaleDateString('pt-BR') : '–';
+    const horaStr  = dt ? dt.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}) : '–';
+    const itensResumo = (v.itens || []).map(i => `${i.qtd}x ${i.nome}`).join(", ");
+    const pagamentoTexto = Array.isArray(v.pagamentos)
+      ? v.pagamentos.map(p => PAG_LABEL[p.forma] || p.forma).join(" + ")
+      : (PAG_LABEL[v.pagamento] || v.pagamento || '–');
+    return `
+      <tr>
+        <td>${dataStr} ${horaStr}</td>
+        <td>${v.cliente || '–'}</td>
+        <td>${itensResumo}</td>
+        <td>${pagamentoTexto}</td>
+        <td style="text-align:right">R$ ${Number(v.total||0).toFixed(2).replace('.',',')}</td>
+      </tr>`;
+  }).join("");
+
+  document.getElementById("relatorio-imprimir").innerHTML = `
+    <div class="comprovante-cabecalho">
+      <strong>${_nomeLojaAtual}</strong>
+      <div style="font-size:.85rem;color:var(--muted);text-transform:capitalize">Relatório mensal — ${nomeMes}</div>
+    </div>
+    <div class="pdv-totals-row"><span>Vendas no mês</span><span>${vendasRelatorio.length}</span></div>
+    <div class="pdv-totals-row"><span>Faturamento no mês</span><span>R$ ${totalMes.toFixed(2).replace('.',',')}</span></div>
+    <div class="pdv-totals-row total"><span>Ticket médio</span><span>R$ ${ticketMedio.toFixed(2).replace('.',',')}</span></div>
+    <div style="margin-top:14px;margin-bottom:6px;font-weight:700;font-size:.85rem">Por forma de pagamento</div>
+    ${pagamentosHtml}
+    <div style="margin-top:18px;margin-bottom:6px;font-weight:700;font-size:.85rem">Vendas do período</div>
+    <table style="width:100%;border-collapse:collapse;font-size:.78rem">
+      <thead><tr><th style="text-align:left">Data/Hora</th><th style="text-align:left">Cliente</th><th style="text-align:left">Itens</th><th style="text-align:left">Pagamento</th><th style="text-align:right">Total</th></tr></thead>
+      <tbody>${linhasTabela || `<tr><td colspan="5" style="text-align:center;color:var(--muted)">Nenhuma venda neste período.</td></tr>`}</tbody>
+    </table>
+    <div style="margin-top:14px;font-size:.7rem;color:var(--muted);text-align:center">
+      Relatório interno gerado pelo sistema da loja — não substitui documento fiscal. Considera apenas vendas registradas pelo PDV.
+    </div>`;
   window.print();
 }
 

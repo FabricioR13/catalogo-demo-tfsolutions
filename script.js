@@ -77,6 +77,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         detailNext = document.getElementById("detail-next"),
         detailDots = document.getElementById("detail-dots"),
         detailBadgeDestaque = document.getElementById("detail-badge-destaque"),
+        detailCodigoEl = document.getElementById("detail-codigo"),
         detailNomeEl = document.getElementById("detail-nome"),
         detailDetailsEl = document.getElementById("detail-details"),
         detailDescricaoEl = document.getElementById("detail-descricao"),
@@ -354,6 +355,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const formatarMoeda = (v) =>
         v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    // Código do produto: usa o código cadastrado pelo admin (etiqueta própria dele) ou,
+    // se não tiver, o número sequencial do produto — sempre existe um código pra mostrar,
+    // pra facilitar a empreendedora identificar a peça certa na hora de separar o pedido.
+    const codigoDoProduto = (p) => p.codigo || `#${p.id}`;
     const getScrollbarWidth = () =>
         window.innerWidth - document.documentElement.clientWidth;
     const lockScroll = () => {
@@ -460,7 +465,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             <ul class="resumo-lista">
                 ${carrinho.map((item) => `
                     <li>
-                        <span>${item.quantidade}x ${item.nome}${item.tamanhoSelecionado ? ` (Tam. ${item.tamanhoSelecionado})` : ""}</span>
+                        <span>${item.quantidade}x [${codigoDoProduto(item)}] ${item.nome}${item.tamanhoSelecionado ? ` (Tam. ${item.tamanhoSelecionado})` : ""}</span>
                         <span class="resumo-item-valor">${formatarMoeda(item.preco * item.quantidade)}</span>
                     </li>`).join("")}
             </ul>`;
@@ -599,6 +604,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         renderDetailCarrossel();
 
         detailBadgeDestaque.hidden = !produto.destaque;
+        detailCodigoEl.textContent = `Código: ${codigoDoProduto(produto)}`;
         detailNomeEl.textContent = produto.nome;
 
         const detalhes = [produto.material, produto.pedra, produto.tamanho].filter(Boolean).join(" · ");
@@ -634,7 +640,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         detailPriceEl.textContent = formatarMoeda(produto.preco);
         detailComprarBtn.disabled = esgotado;
-        detailComprarBtn.textContent = esgotado ? "Esgotado" : "Comprar";
+        detailComprarBtn.textContent = esgotado ? "Esgotado" : "Adicionar ao carrinho";
 
         detailOverlay.classList.add("show");
         detailModal.classList.add("show");
@@ -804,13 +810,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                             ${badgeDestaque}
                             <img class="product-img" src="${p.imagem}" alt="${p.nome}" loading="lazy">
                             <div class="product-info">
+                                <p class="product-code">Código: ${codigoDoProduto(p)}</p>
                                 <h3 class="product-name">${p.nome}</h3>
                                 ${detalhes ? `<p class="product-details">${detalhes}</p>` : ""}
                                 <p class="product-description">${p.descricao}</p>
                                 ${esgotado ? tagEsgotado : tagEncomenda}
                                 <p class="product-price">${formatarMoeda(p.preco)}</p>
                                 ${seletorTamanho}
-                                <button class="product-button"${esgotado ? " disabled" : ""}>${esgotado ? "Esgotado" : "Comprar"}</button>
+                                <button class="product-button"${esgotado ? " disabled" : ""}>${esgotado ? "Esgotado" : "Adicionar ao carrinho"}</button>
                             </div>
                         </div>
                     `;
@@ -887,6 +894,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         `<div class="cart-item" data-key="${item._chave}">
                             <img src="${item.imagem}" alt="${item.nome}" class="cart-item-img">
                             <div class="cart-item-info">
+                                <p class="cart-item-codigo">Código: ${codigoDoProduto(item)}</p>
                                 <h4 class="cart-item-name">${item.nome}${item.tamanhoSelecionado ? ` <span class="cart-item-size">(Tam. ${item.tamanhoSelecionado})</span>` : ""}</h4>
                                 ${item.descricao ? `<p class="cart-item-desc">${item.descricao.length > 70 ? item.descricao.substring(0, 70) + "…" : item.descricao}</p>` : ""}
                                 <p class="cart-item-price">${formatarMoeda(item.preco)}${item.quantidade > 1 ? ` <span class="cart-item-price-total">(${item.quantidade}x = ${formatarMoeda(item.preco * item.quantidade)})</span>` : ""}</p>
@@ -1011,7 +1019,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const pedidoId = gerarIdPedido();
         const numeroWhatsApp = configLoja.whatsapp;
         const itensPedido = carrinho
-            .map((item) => `  - ${item.quantidade}x ${item.nome}${item.tamanhoSelecionado ? ` (Tam. ${item.tamanhoSelecionado})` : ""}`)
+            .map((item) => `  - ${item.quantidade}x [${codigoDoProduto(item)}] ${item.nome}${item.tamanhoSelecionado ? ` (Tam. ${item.tamanhoSelecionado})` : ""}`)
             .join("\n");
         const subtotal = carrinho.reduce(
             (acc, item) => acc + item.preco * item.quantidade,
@@ -1121,7 +1129,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 );
             } else {
                 // Clicar em qualquer outra parte do card (foto, nome, descrição)
-                // abre os detalhes do produto — só o botão "Comprar" adiciona direto.
+                // abre os detalhes do produto — só o botão "Adicionar ao carrinho" adiciona direto.
                 abrirDetalhe(Number.parseInt(productCard.dataset.id));
             }
         });
