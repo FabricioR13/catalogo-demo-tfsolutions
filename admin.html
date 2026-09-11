@@ -358,6 +358,13 @@
           <div class="chart-tooltip" id="relatorio-grafico-tooltip" hidden></div>
         </div>
       </div>
+      <div class="chart-card">
+        <h3><i class="fa-solid fa-credit-card"></i> Vendas por forma de pagamento</h3>
+        <div class="chart-wrap" id="relatorio-grafico-pagamento-wrap">
+          <svg id="relatorio-grafico-pagamento" viewBox="0 0 800 180" role="img" aria-label="Gráfico de faturamento por forma de pagamento"></svg>
+          <div class="chart-tooltip" id="relatorio-grafico-pagamento-tooltip" hidden></div>
+        </div>
+      </div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Data</th><th>Hora</th><th>Cliente</th><th>Itens</th><th>Pagamento</th><th>Total</th><th>Ações</th></tr></thead>
@@ -473,6 +480,10 @@
           <textarea id="config-sobre-texto" placeholder="Conte um pouco da história, o que inspira o trabalho, há quanto tempo faz joias..." style="min-height:100px"></textarea>
         </div>
         <div class="form-group full">
+          <label>Link (Instagram, WhatsApp etc.) <small style="color:var(--muted)">(opcional — aparece como um botão abaixo do texto)</small></label>
+          <input type="text" id="config-sobre-link" placeholder="https://instagram.com/seu_perfil">
+        </div>
+        <div class="form-group full">
           <label>Foto</label>
           <div class="img-tabs">
             <button type="button" id="config-tab-sobre-url" class="btn btn-primary btn-sm" onclick="alternarAbaImagemSobre('url')">
@@ -534,6 +545,10 @@
       <div class="form-group" id="form-prazo-container" style="display:none">
         <label>Prazo (dias úteis)</label>
         <input type="number" id="form-prazo" placeholder="Ex: 7" min="0">
+      </div>
+      <div class="form-group">
+        <label>Estoque (quantidade) <small style="color:var(--muted)">(opcional — deixe em branco se não quiser controlar)</small></label>
+        <input type="number" id="form-estoque" placeholder="Ex: 3" min="0" step="1">
       </div>
 
       <!-- CAMPO DE IMAGEM COM UPLOAD -->
@@ -758,7 +773,7 @@ function mostrarTabela(lista) {
       <td style="max-width:220px"><strong>${p.nome}</strong>${[p.material,p.pedra,p.tamanho].filter(Boolean).length ? `<br><span style="color:var(--gold);font-size:.74rem;font-weight:600">${[p.material,p.pedra,p.tamanho].filter(Boolean).join(' · ')}</span>` : ''}${p.descricao ? `<br><span style="color:var(--muted);font-size:.76rem">${p.descricao.substring(0,60)}${p.descricao.length>60?'…':''}</span>` : ''}</td>
       <td><span style="font-size:.8rem;color:var(--muted)">${p.categoria || '–'}</span></td>
       <td style="font-weight:700;color:var(--gold)">R$ ${Number(p.preco||0).toFixed(2).replace('.',',')}</td>
-      <td>${p.ativo !== false ? '<span class="badge badge-ativo">Ativo</span>' : '<span class="badge badge-inativo">Inativo</span>'}${p.destaque ? ' <span class="badge badge-destaque">★ Destaque</span>' : ''}${p.disponibilidade === 'encomenda' ? ' <span class="badge" style="background:#2a2205;color:var(--blue)">Sob encomenda</span>' : ''}</td>
+      <td>${p.ativo !== false ? '<span class="badge badge-ativo">Ativo</span>' : '<span class="badge badge-inativo">Inativo</span>'}${p.destaque ? ' <span class="badge badge-destaque">★ Destaque</span>' : ''}${p.disponibilidade === 'encomenda' ? ' <span class="badge" style="background:#2a2205;color:var(--blue)">Sob encomenda</span>' : ''}${(p.estoque !== undefined && p.estoque !== null && Number(p.estoque) <= 0) ? ' <span class="badge badge-inativo"><i class="fa-solid fa-triangle-exclamation"></i> Esgotado</span>' : ''}${(p.estoque !== undefined && p.estoque !== null && Number(p.estoque) > 0) ? ` <span style="font-size:.72rem;color:var(--muted)">Estoque: ${p.estoque}</span>` : ''}</td>
       <td><div class="actions-cell">
         <button class="btn btn-ghost btn-sm" onclick="abrirModalEditar('${p.docId}')"><i class="fa-solid fa-pen"></i></button>
         <button class="btn btn-danger btn-sm" onclick="confirmarExclusao('produto','${p.docId}','${p.nome.replace(/'/g,"\\'")}')"><i class="fa-solid fa-trash"></i></button>
@@ -901,6 +916,7 @@ function abrirModalCriar() {
   document.getElementById("form-disponibilidade").value = "pronta";
   document.getElementById("form-prazo").value    = "";
   alternarPrazoEncomenda();
+  document.getElementById("form-estoque").value  = "";
   document.getElementById("form-imagem").value   = "";
   document.getElementById("form-descricao").value= "";
   document.getElementById("form-ativo").checked  = true;
@@ -922,6 +938,7 @@ function abrirModalEditar(docId) {
   document.getElementById("form-disponibilidade").value = p.disponibilidade || "pronta";
   document.getElementById("form-prazo").value        = p.prazoDias || "";
   alternarPrazoEncomenda();
+  document.getElementById("form-estoque").value      = (p.estoque !== undefined && p.estoque !== null) ? p.estoque : "";
   document.getElementById("form-imagem").value       = p.imagem || "";
   document.getElementById("form-descricao").value    = p.descricao || "";
   document.getElementById("form-ativo").checked      = p.ativo !== false;
@@ -943,6 +960,8 @@ async function salvarProduto() {
   const prazoDias = disponibilidade === "encomenda"
     ? (parseInt(document.getElementById("form-prazo").value, 10) || null)
     : null;
+  const estoqueRaw = document.getElementById("form-estoque").value;
+  const estoque    = estoqueRaw === "" ? null : Math.max(0, parseInt(estoqueRaw, 10) || 0);
   const descricao = document.getElementById("form-descricao").value.trim();
   const ativo     = document.getElementById("form-ativo").checked;
   const destaque  = document.getElementById("form-destaque").checked;
@@ -960,7 +979,7 @@ async function salvarProduto() {
     }
   }
 
-  const dados = { nome, categoria, preco, material, pedra, tamanho, disponibilidade, prazoDias, imagem, descricao, ativo, destaque };
+  const dados = { nome, categoria, preco, material, pedra, tamanho, disponibilidade, prazoDias, estoque, imagem, descricao, ativo, destaque };
   try {
     if (docId) {
       await db.collection("produtos").doc(docId).update(dados);
@@ -1231,6 +1250,8 @@ function pdvCalcularDesconto(subtotal) {
 }
 
 const PAG_LABEL = { dinheiro: "Dinheiro", pix: "Pix", debito: "Débito", credito: "Crédito" };
+const PAG_COLOR = { dinheiro: "#4caf50", pix: "#29b6a8", debito: "#5c8df6", credito: "#f0c040" };
+const PAG_ORDEM = ["dinheiro", "pix", "debito", "credito"];
 
 function pdvCalcularPagamentos(total) {
   const dividir = document.getElementById("pdv-pagamento-dividir").checked;
@@ -1399,7 +1420,13 @@ function linhaVenda(v, origem, comData) {
   const data = dt ? dt.toLocaleDateString('pt-BR') : '–';
   const itensResumo = (v.itens||[]).map(i => `${i.qtd}x ${i.nome}`).join(", ");
   const pagamentoTexto = Array.isArray(v.pagamentos)
-    ? v.pagamentos.map(p => `${PAG_LABEL[p.forma] || p.forma} (R$ ${Number(p.valor||0).toFixed(2).replace('.',',')})`).join(" + ")
+    ? v.pagamentos.map(p => {
+        const base = `${PAG_LABEL[p.forma] || p.forma} (R$ ${Number(p.valor||0).toFixed(2).replace('.',',')})`;
+        if (p.forma === "dinheiro" && p.valorRecebido !== undefined) {
+          return `${base} — recebido R$ ${Number(p.valorRecebido).toFixed(2).replace('.',',')}, troco R$ ${Number(p.troco||0).toFixed(2).replace('.',',')}`;
+        }
+        return base;
+      }).join(" + ")
     : (PAG_LABEL[v.pagamento] || v.pagamento || '–');
   return `
     <tr>
@@ -1466,6 +1493,7 @@ function renderRelatorio() {
   document.getElementById("relatorio-stat-ticket").textContent= "R$ " + (vendasRelatorio.length ? totalMes / vendasRelatorio.length : 0).toFixed(2).replace('.',',');
 
   renderRelatorioGrafico();
+  renderRelatorioGraficoPagamento();
 
   const tbody = document.getElementById("relatorio-tabela");
   if (!vendasRelatorio.length) {
@@ -1598,6 +1626,95 @@ function renderRelatorioGrafico() {
   });
 }
 
+function renderRelatorioGraficoPagamento() {
+  const svg = document.getElementById("relatorio-grafico-pagamento");
+  const tooltip = document.getElementById("relatorio-grafico-pagamento-tooltip");
+  const wrap = document.getElementById("relatorio-grafico-pagamento-wrap");
+  if (!svg) return;
+
+  const totaisPorForma = {};
+  PAG_ORDEM.forEach(f => totaisPorForma[f] = 0);
+  vendasRelatorio.forEach(v => {
+    (Array.isArray(v.pagamentos) ? v.pagamentos : []).forEach(p => {
+      if (totaisPorForma[p.forma] === undefined) totaisPorForma[p.forma] = 0;
+      totaisPorForma[p.forma] += Number(p.valor || 0);
+    });
+  });
+  const formas = PAG_ORDEM.filter(f => f in totaisPorForma);
+  const dados = formas.map(f => ({ forma: f, total: totaisPorForma[f] || 0 }));
+
+  const maiorValor = Math.max(0, ...dados.map(d => d.total));
+  const eixoMax = arredondarNice(maiorValor || 1);
+
+  const W = 800, H = 180;
+  const padL = 54, padR = 10, padT = 14, padB = 30;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const baseline = padT + plotH;
+
+  const slot = plotW / dados.length;
+  const barW = Math.min(24, slot - 16);
+
+  let svgParts = "";
+  [0, 0.5, 1].forEach(frac => {
+    const y = baseline - plotH * frac;
+    const valor = eixoMax * frac;
+    svgParts += `<line class="chart-gridline" x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}"></line>`;
+    svgParts += `<text class="chart-axis-label" x="${padL - 8}" y="${(y + 3).toFixed(1)}" text-anchor="end">${formatarMoedaCompacta(valor)}</text>`;
+  });
+
+  dados.forEach((d, i) => {
+    const x = padL + i * slot + (slot - barW) / 2;
+    const alturaBarra = eixoMax > 0 ? (d.total / eixoMax) * plotH : 0;
+    const y = baseline - alturaBarra;
+    const r = 4;
+    const cor = PAG_COLOR[d.forma] || "#999";
+
+    if (d.total > 0 && alturaBarra > 0.5) {
+      const rr = Math.min(r, barW / 2, alturaBarra);
+      const path = `M${x.toFixed(1)},${(y + rr).toFixed(1)} Q${x.toFixed(1)},${y.toFixed(1)} ${(x + rr).toFixed(1)},${y.toFixed(1)} ` +
+        `L${(x + barW - rr).toFixed(1)},${y.toFixed(1)} Q${(x + barW).toFixed(1)},${y.toFixed(1)} ${(x + barW).toFixed(1)},${(y + rr).toFixed(1)} ` +
+        `L${(x + barW).toFixed(1)},${baseline.toFixed(1)} L${x.toFixed(1)},${baseline.toFixed(1)} Z`;
+      svgParts += `<path class="chart-bar" id="chart-bar-pag-${d.forma}" d="${path}" style="fill:${cor}"></path>`;
+      svgParts += `<text class="chart-axis-label" x="${(x + barW / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle">${formatarMoedaCompacta(d.total)}</text>`;
+    }
+
+    svgParts += `<rect class="chart-bar-hit" data-forma="${d.forma}" data-total="${d.total}" x="${(padL + i * slot).toFixed(1)}" y="${padT}" width="${slot.toFixed(1)}" height="${plotH}" tabindex="0" role="img" aria-label="${PAG_LABEL[d.forma] || d.forma}: ${formatarMoedaCompacta(d.total)}"></rect>`;
+    svgParts += `<text class="chart-axis-label" x="${(x + barW / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${PAG_LABEL[d.forma] || d.forma}</text>`;
+  });
+
+  svg.innerHTML = svgParts;
+
+  const mostrarTooltip = (hitEl) => {
+    const forma = hitEl.getAttribute("data-forma");
+    const total = Number(hitEl.getAttribute("data-total"));
+    tooltip.innerHTML = `<strong>${PAG_LABEL[forma] || forma}</strong> — R$ ${total.toFixed(2).replace('.', ',')}`;
+    tooltip.hidden = false;
+    const rectSvg = svg.getBoundingClientRect();
+    const rectWrap = wrap.getBoundingClientRect();
+    const escala = rectSvg.width / W;
+    const hitX = Number(hitEl.getAttribute("x")) + Number(hitEl.getAttribute("width")) / 2;
+    const hitY = Number(hitEl.getAttribute("y"));
+    tooltip.style.left = ((hitX * escala) + (rectSvg.left - rectWrap.left)) + "px";
+    tooltip.style.top  = ((hitY * escala) + (rectSvg.top - rectWrap.top) - 6) + "px";
+    const barEl = document.getElementById("chart-bar-pag-" + forma);
+    if (barEl) barEl.style.opacity = "0.8";
+  };
+  const esconderTooltip = (hitEl) => {
+    tooltip.hidden = true;
+    const forma = hitEl.getAttribute("data-forma");
+    const barEl = document.getElementById("chart-bar-pag-" + forma);
+    if (barEl) barEl.style.opacity = "";
+  };
+
+  svg.querySelectorAll(".chart-bar-hit").forEach(hitEl => {
+    hitEl.addEventListener("mouseenter", () => mostrarTooltip(hitEl));
+    hitEl.addEventListener("mouseleave", () => esconderTooltip(hitEl));
+    hitEl.addEventListener("focus", () => mostrarTooltip(hitEl));
+    hitEl.addEventListener("blur", () => esconderTooltip(hitEl));
+  });
+}
+
 // ── CONFIGURAÇÕES ─────────────────────────────────────────────────────────
 const CONFIG_PADRAO = {
   nomeLoja: "PG Semi Joias",
@@ -1617,7 +1734,8 @@ const CONFIG_PADRAO = {
   retiradaDisponivel: true,
   sobreNome: "",
   sobreTexto: "",
-  sobreFoto: ""
+  sobreFoto: "",
+  sobreLink: ""
 };
 
 async function carregarConfiguracoes() {
@@ -1648,6 +1766,7 @@ async function carregarConfiguracoes() {
     document.getElementById("config-retirada-disponivel").checked = cfg.retiradaDisponivel !== false;
     document.getElementById("config-sobre-nome").value  = cfg.sobreNome  || "";
     document.getElementById("config-sobre-texto").value = cfg.sobreTexto || "";
+    document.getElementById("config-sobre-link").value  = cfg.sobreLink  || "";
     document.getElementById("config-sobre-foto").value  = cfg.sobreFoto  || "";
     const sobrePreviewAtual = document.getElementById("config-sobre-preview-atual");
     if (cfg.sobreFoto) { sobrePreviewAtual.src = cfg.sobreFoto; sobrePreviewAtual.style.display = "block"; }
@@ -1695,6 +1814,7 @@ async function salvarConfiguracoes() {
   const retiradaDisponivel = document.getElementById("config-retirada-disponivel").checked;
   const sobreNome  = document.getElementById("config-sobre-nome").value.trim();
   const sobreTexto = document.getElementById("config-sobre-texto").value.trim();
+  const sobreLink  = document.getElementById("config-sobre-link").value.trim();
 
   if (!nomeLoja || !whatsapp) { toast("Preencha nome da loja e WhatsApp.", "err"); return; }
   if (!horaInicio || !horaFim || horaInicio >= horaFim) { toast("Verifique o horário de início e fim da retirada.", "err"); return; }
@@ -1732,7 +1852,7 @@ async function salvarConfiguracoes() {
       bannerUrl, corPrimaria, corSecundaria, corDestaque,
       heroTag, heroTitulo, heroSubtitulo,
       entregaDisponivel, retiradaDisponivel,
-      sobreNome, sobreTexto, sobreFoto
+      sobreNome, sobreTexto, sobreFoto, sobreLink
     });
     toast("Configurações salvas!", "ok");
     await carregarConfiguracoes();

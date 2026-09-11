@@ -100,6 +100,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         sobreNome: "",
         sobreTexto: "",
         sobreFoto: "",
+        sobreLink: "",
     };
     let configLoja = { ...CONFIG_PADRAO };
     try {
@@ -211,6 +212,15 @@ document.addEventListener("DOMContentLoaded", async () => {
             } else {
                 aboutPhotoEl.hidden = true;
             }
+            const aboutLinkEl = document.getElementById("about-link");
+            if (aboutLinkEl) {
+                if (configLoja.sobreLink) {
+                    aboutLinkEl.href = configLoja.sobreLink;
+                    aboutLinkEl.hidden = false;
+                } else {
+                    aboutLinkEl.hidden = true;
+                }
+            }
             aboutSection.hidden = false;
         }
     };
@@ -318,16 +328,23 @@ document.addEventListener("DOMContentLoaded", async () => {
                         p.disponibilidade === "encomenda"
                             ? `<span class="product-tag tag-encomenda">Sob encomenda${p.prazoDias ? ` · ${p.prazoDias} dias` : ""}</span>`
                             : "";
+                    const esgotado =
+                        p.estoque !== undefined &&
+                        p.estoque !== null &&
+                        Number(p.estoque) <= 0;
+                    const tagEsgotado = esgotado
+                        ? `<span class="product-tag tag-esgotado">Esgotado</span>`
+                        : "";
                     return `
-                        <div class="product-card" data-id="${p.id}">
+                        <div class="product-card${esgotado ? " produto-esgotado" : ""}" data-id="${p.id}">
                             <img class="product-img" src="${p.imagem}" alt="${p.nome}" loading="lazy">
                             <div class="product-info">
                                 <h3 class="product-name">${p.nome}</h3>
                                 ${detalhes ? `<p class="product-details">${detalhes}</p>` : ""}
                                 <p class="product-description">${p.descricao}</p>
-                                ${tagEncomenda}
+                                ${esgotado ? tagEsgotado : tagEncomenda}
                                 <p class="product-price">${formatarMoeda(p.preco)}</p>
-                                <button class="product-button">Comprar</button>
+                                <button class="product-button"${esgotado ? " disabled" : ""}>${esgotado ? "Esgotado" : "Comprar"}</button>
                             </div>
                         </div>
                     `;

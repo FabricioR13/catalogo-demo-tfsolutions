@@ -107,6 +107,7 @@ header{
 .product-description{font-size:.9rem;margin-bottom:.95rem;color:#6b7280}
 .product-tag{display:inline-block;font-size:.75rem;font-weight:700;padding:.3rem .65rem;border-radius:999px;margin-bottom:.8rem}
 .product-tag.tag-encomenda{background:#FAF0DC;color:#8A5A00}
+.product-tag.tag-esgotado{background:#FBE4E4;color:#B3261E}
 .product-price{font-size:1.35rem;color:var(--primary-color);margin-bottom:1rem;font-weight:800}
 
 .product-button{
@@ -117,6 +118,9 @@ header{
 }
 .product-button:hover{background:#111827;border-color:#111827;transform:translateY(-1px)}
 .product-button:active{transform:translateY(0)}
+.product-button:disabled{background:#cbd5e1;border-color:#cbd5e1;color:#64748b;cursor:not-allowed;box-shadow:none;transform:none}
+.product-card.produto-esgotado{opacity:.72}
+.product-card.produto-esgotado .product-img{filter:grayscale(.35)}
 
 /* Sobre a empreendedora (opcional, configurável pelo admin) */
 .about-section{background:var(--light-2);padding:3rem 1.5rem;border-top:1px solid var(--border-color);border-bottom:1px solid var(--border-color)}
@@ -130,6 +134,12 @@ header{
 }
 .about-text h2{font-size:1.5rem;color:var(--secondary-color);margin-bottom:.6rem}
 .about-text p{font-size:.98rem;color:#4b5563;max-width:60ch;margin:0 auto;line-height:1.75}
+.about-link{
+  display:inline-flex;align-items:center;gap:.5rem;margin-top:1.1rem;padding:.55rem 1.1rem;
+  background:var(--primary-color);color:#fff;border-radius:.6rem;font-size:.85rem;font-weight:700;
+  text-decoration:none;transition:transform .15s ease,background .2s ease;
+}
+.about-link:hover{background:var(--primary-strong);transform:translateY(-1px)}
 
 /* Carrinho */
 .cart-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.4);z-index:999;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
