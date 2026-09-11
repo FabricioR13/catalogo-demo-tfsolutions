@@ -222,6 +222,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 }
             }
             aboutSection.hidden = false;
+            const navSobreEl = document.getElementById("nav-sobre-link");
+            if (navSobreEl) navSobreEl.hidden = false;
         }
     };
     aplicarConfiguracoesDaLoja();
@@ -335,8 +337,12 @@ document.addEventListener("DOMContentLoaded", async () => {
                     const tagEsgotado = esgotado
                         ? `<span class="product-tag tag-esgotado">Esgotado</span>`
                         : "";
+                    const badgeDestaque = p.destaque
+                        ? `<span class="product-badge-destaque"><i class="fa-solid fa-star" aria-hidden="true"></i> Destaque</span>`
+                        : "";
                     return `
                         <div class="product-card${esgotado ? " produto-esgotado" : ""}" data-id="${p.id}">
+                            ${badgeDestaque}
                             <img class="product-img" src="${p.imagem}" alt="${p.nome}" loading="lazy">
                             <div class="product-info">
                                 <h3 class="product-name">${p.nome}</h3>

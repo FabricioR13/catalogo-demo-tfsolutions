@@ -498,7 +498,7 @@
           <input type="text" id="config-sobre-link" placeholder="https://instagram.com/seu_perfil">
         </div>
         <div class="form-group full">
-          <label>Foto</label>
+          <label>Foto <small style="color:var(--muted)">(de preferência quadrada — o sistema recorta e redimensiona automaticamente ao fazer upload)</small></label>
           <div class="img-tabs">
             <button type="button" id="config-tab-sobre-url" class="btn btn-primary btn-sm" onclick="alternarAbaImagemSobre('url')">
               <i class="fa-solid fa-link"></i> Colar URL
@@ -567,7 +567,7 @@
 
       <!-- CAMPO DE IMAGEM COM UPLOAD -->
       <div class="form-group full">
-        <label>Imagem do produto</label>
+        <label>Imagem do produto <small style="color:var(--muted)">(ideal: foto quadrada, ~1000x1000px — ao fazer upload o sistema recorta pro centro e comprime sozinho, então não precisa editar antes)</small></label>
         <div class="img-tabs">
           <button type="button" id="tab-url" class="btn btn-primary btn-sm" onclick="alternarAbaImagem('url')">
             <i class="fa-solid fa-link"></i> Colar URL
@@ -856,7 +856,11 @@ document.getElementById("form-imagem-file").addEventListener("change", (e) => {
 
 // Redimensiona/comprime a imagem no navegador e retorna um data URL (base64),
 // que é salvo direto no Firestore — evita depender do Firebase Storage (CORS/regras).
-async function fazerUploadImagem(file, maxDim) {
+// quadrado=true corta a imagem no centro para 1:1 antes de redimensionar, garantindo
+// que todas as fotos fiquem no mesmo padrão de enquadramento (produtos e "sobre a
+// empreendedora") e evitando que uma foto muito grande/fora de proporção ocupe
+// espaço demais no banco (cada produto no Firestore tem limite de 1MB no total).
+async function fazerUploadImagem(file, maxDim, quadrado) {
   const MAX_DIM = maxDim || 900;
   const dataUrl = await new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -870,7 +874,17 @@ async function fazerUploadImagem(file, maxDim) {
     i.onerror = reject;
     i.src = dataUrl;
   });
-  let { width, height } = img;
+
+  let sx = 0, sy = 0, sw = img.width, sh = img.height;
+  if (quadrado) {
+    const lado = Math.min(img.width, img.height);
+    sx = (img.width - lado) / 2;
+    sy = (img.height - lado) / 2;
+    sw = lado;
+    sh = lado;
+  }
+
+  let width = sw, height = sh;
   if (width > MAX_DIM || height > MAX_DIM) {
     if (width > height) { height = Math.round(height * MAX_DIM / width); width = MAX_DIM; }
     else { width = Math.round(width * MAX_DIM / height); height = MAX_DIM; }
@@ -878,7 +892,7 @@ async function fazerUploadImagem(file, maxDim) {
   const canvas = document.createElement("canvas");
   canvas.width  = width;
   canvas.height = height;
-  canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+  canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, width, height);
   return canvas.toDataURL("image/jpeg", 0.75);
 }
 
@@ -1000,7 +1014,7 @@ async function salvarProduto() {
   let imagem = document.getElementById("form-imagem").value.trim();
   if (_arquivoSelecionado) {
     try {
-      imagem = await fazerUploadImagem(_arquivoSelecionado);
+      imagem = await fazerUploadImagem(_arquivoSelecionado, 900, true);
     } catch(e) {
       toast("Erro ao processar a imagem: " + e.message, "err");
       return;
@@ -1967,7 +1981,7 @@ async function salvarConfiguracoes() {
   let sobreFoto = document.getElementById("config-sobre-foto").value.trim();
   if (_sobreArquivoSelecionado) {
     try {
-      sobreFoto = await fazerUploadImagem(_sobreArquivoSelecionado, 900);
+      sobreFoto = await fazerUploadImagem(_sobreArquivoSelecionado, 900, true);
     } catch(e) {
       toast("Erro ao processar a foto da empreendedora: " + e.message, "err");
       return;

@@ -35,12 +35,18 @@
         </div>
     </header>
 
+    <nav class="page-nav" aria-label="Navegação da página">
+        <a href="#inicio">Início</a>
+        <a href="#produtos">Produtos</a>
+        <a href="#about-section" id="nav-sobre-link" hidden>Sobre</a>
+    </nav>
+
     <div class="categories-container">
         <!-- Botões gerados dinamicamente pelo script.js a partir da coleção "categorias" do Firestore -->
         <nav class="categories-bar" aria-label="Categorias de produtos"></nav>
     </div>
 
-    <section class="hero-section">
+    <section class="hero-section" id="inicio">
         <div class="hero-content">
             <!-- Preenchido pelo script.js com base em configuracoes/geral (heroTag/heroTitulo/heroSubtitulo) -->
             <span class="hero-tag">Coleção Exclusiva</span>
@@ -49,7 +55,7 @@
         </div>
     </section>
 
-    <main class="products">
+    <main class="products" id="produtos">
         <div class="products-container"><!-- cards gerados pelo script --></div>
     </main>
 
