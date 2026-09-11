@@ -53,6 +53,18 @@
         <div class="products-container"><!-- cards gerados pelo script --></div>
     </main>
 
+    <!-- Preenchido pelo script.js com base em configuracoes/geral (sobreAtivo/sobreFoto/sobreNome/sobreTexto) -->
+    <section class="about-section" id="about-section" hidden>
+        <div class="about-content">
+            <img class="about-photo" id="about-photo" src="" alt="">
+            <div class="about-text">
+                <span class="about-tag">Quem faz</span>
+                <h2 id="about-nome"></h2>
+                <p id="about-texto"></p>
+            </div>
+        </div>
+    </section>
+
     <div class="cart-overlay"></div>
 
     <aside class="cart-sidebar" aria-label="Carrinho">
@@ -97,33 +109,6 @@
                 <div class="delivery-fee-notice">
                     Entrega feita por motoboy/app (ex: Uber Moto). A taxa é combinada com você pelo WhatsApp após o pedido.
                 </div>
-
-                <div class="payment-options-container">
-                    <h4>Forma de Pagamento</h4>
-
-                    <label class="payment-option selected">
-                        <input type="radio" name="payment" value="PIX" checked> PIX
-                    </label>
-
-                    <label class="payment-option">
-                        <input type="radio" name="payment" value="Cartão de Crédito"> Cartão de Crédito
-                    </label>
-
-                    <label class="payment-option">
-                        <input type="radio" name="payment" value="Cartão de Débito"> Cartão de Débito
-                    </label>
-
-                    <label class="payment-option">
-                        <input type="radio" name="payment" value="Dinheiro"> Dinheiro
-                    </label>
-
-                    <div id="troco-container">
-                        <div class="form-group">
-                            <label for="troco-para">Precisa de troco para quanto?</label>
-                            <input type="number" id="troco-para" placeholder="Ex: 50">
-                        </div>
-                    </div>
-                </div>
             </div>
 
             <div id="pickup-form-container" style="display: none;">
@@ -150,6 +135,34 @@
                             <option value="17:00">17:00</option>
                             <option value="18:00">18:00</option>
                         </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Forma de pagamento: comum a Entrega e Retirada -->
+            <div class="payment-options-container">
+                <h4>Forma de Pagamento</h4>
+
+                <label class="payment-option selected">
+                    <input type="radio" name="payment" value="PIX" checked> PIX
+                </label>
+
+                <label class="payment-option">
+                    <input type="radio" name="payment" value="Cartão de Crédito"> Cartão de Crédito
+                </label>
+
+                <label class="payment-option">
+                    <input type="radio" name="payment" value="Cartão de Débito"> Cartão de Débito
+                </label>
+
+                <label class="payment-option">
+                    <input type="radio" name="payment" value="Dinheiro"> Dinheiro
+                </label>
+
+                <div id="troco-container">
+                    <div class="form-group">
+                        <label for="troco-para">Precisa de troco para quanto?</label>
+                        <input type="number" id="troco-para" placeholder="Ex: 50">
                     </div>
                 </div>
             </div>

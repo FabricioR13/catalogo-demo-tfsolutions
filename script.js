@@ -82,7 +82,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // --- CARREGAR CONFIGURAÇÕES DA LOJA DO FIREBASE ---
     const CONFIG_PADRAO = {
-        nomeLoja: "Joalheria",
+        nomeLoja: "PG Semi Joias",
         whatsapp: "558182362638",
         retiradaDias: [0, 1, 2, 3, 4, 5, 6],
         retiradaHoraInicio: "08:00",
@@ -95,6 +95,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         heroTag: "Coleção Exclusiva",
         heroTitulo: "Peças feitas para brilhar",
         heroSubtitulo: "Joias selecionadas com carinho para todos os momentos",
+        entregaDisponivel: true,
+        retiradaDisponivel: true,
+        sobreNome: "",
+        sobreTexto: "",
+        sobreFoto: "",
     };
     let configLoja = { ...CONFIG_PADRAO };
     try {
@@ -103,6 +108,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch (e) {
         console.error("Erro ao carregar configurações da loja:", e);
     }
+
+    // --- ESTADO DA APLICAÇÃO ---
+    // (declarado antes de aplicarConfiguracoesDaLoja porque ela pode ajustar tipoEntrega)
+    let carrinho = [],
+        tipoEntrega = "delivery",
+        appliedCoupon = null;
+
+    // Variáveis de estado para filtros
+    let categoriaAtiva = "all";
+    let termoBusca = "";
 
     const aplicarConfiguracoesDaLoja = () => {
         document.title = configLoja.nomeLoja;
@@ -155,17 +170,51 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
             pickupTimeSelect.innerHTML = opcoes;
         }
+
+        // Disponibilidade de Entrega/Retirada (configurável pelo admin, ex: motoboy indisponível no dia)
+        const entregaBtn = document.querySelector('.delivery-btn[data-option="delivery"]');
+        const pickupBtn = document.querySelector('.delivery-btn[data-option="pickup"]');
+        const entregaDisponivel = configLoja.entregaDisponivel !== false;
+        const retiradaDisponivel = configLoja.retiradaDisponivel !== false;
+        if (entregaBtn) entregaBtn.hidden = !entregaDisponivel;
+        if (pickupBtn) pickupBtn.hidden = !retiradaDisponivel;
+        if (!entregaDisponivel && retiradaDisponivel) {
+            tipoEntrega = "pickup";
+            entregaBtn?.classList.remove("active");
+            entregaBtn?.setAttribute("aria-selected", "false");
+            pickupBtn?.classList.add("active");
+            pickupBtn?.setAttribute("aria-selected", "true");
+            deliveryForm.style.display = "none";
+            pickupForm.style.display = "block";
+        } else if (entregaDisponivel && !retiradaDisponivel) {
+            tipoEntrega = "delivery";
+            pickupBtn?.classList.remove("active");
+            pickupBtn?.setAttribute("aria-selected", "false");
+            entregaBtn?.classList.add("active");
+            entregaBtn?.setAttribute("aria-selected", "true");
+            pickupForm.style.display = "none";
+            deliveryForm.style.display = "block";
+        }
+
+        // Seção "Sobre a empreendedora" (opcional — só aparece se houver texto configurado)
+        const aboutSection = document.getElementById("about-section");
+        if (aboutSection && configLoja.sobreTexto) {
+            const aboutNomeEl = document.getElementById("about-nome"),
+                aboutTextoEl = document.getElementById("about-texto"),
+                aboutPhotoEl = document.getElementById("about-photo");
+            aboutNomeEl.textContent = configLoja.sobreNome || "";
+            aboutTextoEl.textContent = configLoja.sobreTexto;
+            if (configLoja.sobreFoto) {
+                aboutPhotoEl.src = configLoja.sobreFoto;
+                aboutPhotoEl.alt = configLoja.sobreNome || "";
+                aboutPhotoEl.hidden = false;
+            } else {
+                aboutPhotoEl.hidden = true;
+            }
+            aboutSection.hidden = false;
+        }
     };
     aplicarConfiguracoesDaLoja();
-
-    // --- ESTADO DA APLICAÇÃO ---
-    let carrinho = [],
-        tipoEntrega = "delivery",
-        appliedCoupon = null;
-
-    // Variáveis de estado para filtros
-    let categoriaAtiva = "all";
-    let termoBusca = "";
 
     const formatarMoeda = (v) =>
         v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -509,21 +558,22 @@ document.addEventListener("DOMContentLoaded", async () => {
             total,
         )}${extrasInfo}\n\n-------------------------\n\n`;
 
+        const paymentMethod = document.querySelector(
+            'input[name="payment"]:checked',
+        ).value;
+        let paymentInfo = `*Forma de Pagamento:* ${paymentMethod}`;
+        if (paymentMethod === "Dinheiro") {
+            const troco = document.getElementById("troco-para").value;
+            paymentInfo += troco
+                ? ` (Troco para R$ ${troco})`
+                : " (Não precisa de troco)";
+        }
+
         if (tipoEntrega === "delivery") {
             const nome = document.getElementById("delivery-name").value;
             const phone = document.getElementById("delivery-phone").value;
             const address = document.getElementById("delivery-address").value;
 
-            const paymentMethod = document.querySelector(
-                'input[name="payment"]:checked',
-            ).value;
-            let paymentInfo = `*Forma de Pagamento:* ${paymentMethod}`;
-            if (paymentMethod === "Dinheiro") {
-                const troco = document.getElementById("troco-para").value;
-                paymentInfo += troco
-                    ? ` (Troco para R$ ${troco})`
-                    : " (Não precisa de troco)";
-            }
             mensagem += `*Tipo de Pedido:* Entrega (Moto)\n\n*Nome:* ${nome}\n*Telefone:* ${phone}\n*Endereço:* ${address}\n\n${paymentInfo}`;
         } else {
             const nome = document.getElementById("pickup-name").value;
@@ -532,7 +582,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const [year, month, day] = dataInput.split("-");
             const dataFormatada = `${day}/${month}/${year}`;
 
-            mensagem += `*Tipo de Pedido:* Retirada\n\n*Nome para Retirada:* ${nome}\n*Data Agendada:* ${dataFormatada}\n*Hora Agendada:* ${hora}`;
+            mensagem += `*Tipo de Pedido:* Retirada\n\n*Nome para Retirada:* ${nome}\n*Data Agendada:* ${dataFormatada}\n*Hora Agendada:* ${hora}\n\n${paymentInfo}`;
         }
 
         const url = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensagem)}`;

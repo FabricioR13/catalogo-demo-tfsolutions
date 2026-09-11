@@ -155,6 +155,21 @@
     .pdv-cupom-row input::placeholder { color: var(--muted); }
     .pdv-history { margin-top: 28px; }
     .pdv-history h3 { font-size: 1rem; color: var(--gold); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .pdv-troco-resultado { font-size: .85rem; font-weight: 600; margin-top: 4px; display: block; }
+    .pdv-troco-resultado.ok { color: var(--green); }
+    .pdv-troco-resultado.falta { color: var(--red); }
+    .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 18px 8px; margin-bottom: 20px; }
+    .chart-card h3 { font-size: .95rem; color: var(--gold); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .chart-wrap { position: relative; width: 100%; }
+    .chart-wrap svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .chart-gridline { stroke: var(--border); stroke-width: 1; shape-rendering: crispEdges; }
+    .chart-axis-label { fill: var(--muted); font-size: 11px; }
+    .chart-bar { fill: var(--gold); cursor: pointer; }
+    .chart-bar.is-hover { fill: #ffd873; }
+    .chart-bar-hit { fill: transparent; cursor: pointer; }
+    .chart-bar-hit:focus { outline: none; }
+    .chart-tooltip { position: absolute; pointer-events: none; background: #12100a; border: 1px solid var(--gold); color: var(--text); font-size: .78rem; padding: 6px 10px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -100%); z-index: 5; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+    .chart-tooltip strong { color: var(--gold); }
     @media (max-width: 900px) { .pdv-layout { grid-template-columns: 1fr; } .pdv-cart { position: static; max-height: none; } }
     @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } .stats-row .stat-card { min-width: 100px; } .modal { padding: 20px; } }
   </style>
@@ -271,18 +286,23 @@
           </div>
           <div class="form-group">
             <label>Forma de pagamento</label>
-            <select id="pdv-pagamento">
+            <select id="pdv-pagamento" onchange="renderPdvCart()">
               <option value="dinheiro">Dinheiro</option>
               <option value="pix">Pix</option>
               <option value="debito">Cartão de débito</option>
               <option value="credito">Cartão de crédito</option>
             </select>
           </div>
+          <div class="form-group" id="pdv-troco1-container" style="display:none">
+            <label>Valor recebido em dinheiro (R$)</label>
+            <input type="number" id="pdv-valor-recebido1" min="0" step="0.01" placeholder="0.00" oninput="renderPdvCart()">
+            <span class="pdv-troco-resultado" id="pdv-troco1-resultado"></span>
+          </div>
           <label class="toggle-row"><input type="checkbox" id="pdv-pagamento-dividir" onchange="pdvTogglePagamentoDividido()"> Dividir em 2 formas de pagamento</label>
           <div id="pdv-pagamento2-area" style="display:none;flex-direction:column;gap:12px">
             <div class="form-group">
               <label>2ª forma de pagamento</label>
-              <select id="pdv-pagamento2">
+              <select id="pdv-pagamento2" onchange="renderPdvCart()">
                 <option value="dinheiro">Dinheiro</option>
                 <option value="pix">Pix</option>
                 <option value="debito">Cartão de débito</option>
@@ -292,6 +312,11 @@
             <div class="form-group">
               <label>Valor pago na 2ª forma (R$)</label>
               <input type="number" id="pdv-valor-pagamento2" min="0" step="0.01" placeholder="0.00" oninput="renderPdvCart()">
+            </div>
+            <div class="form-group" id="pdv-troco2-container" style="display:none">
+              <label>Valor recebido em dinheiro (2ª forma) (R$)</label>
+              <input type="number" id="pdv-valor-recebido2" min="0" step="0.01" placeholder="0.00" oninput="renderPdvCart()">
+              <span class="pdv-troco-resultado" id="pdv-troco2-resultado"></span>
             </div>
           </div>
           <div class="form-group">
@@ -326,6 +351,13 @@
         <div class="stat-card"><div class="num" id="relatorio-stat-total">–</div><div class="lbl">Faturamento no mês</div></div>
         <div class="stat-card"><div class="num" id="relatorio-stat-ticket">–</div><div class="lbl">Ticket médio</div></div>
       </div>
+      <div class="chart-card">
+        <h3><i class="fa-solid fa-chart-column"></i> Vendas por dia do mês</h3>
+        <div class="chart-wrap" id="relatorio-grafico-wrap">
+          <svg id="relatorio-grafico" viewBox="0 0 800 220" role="img" aria-label="Gráfico de faturamento por dia do mês"></svg>
+          <div class="chart-tooltip" id="relatorio-grafico-tooltip" hidden></div>
+        </div>
+      </div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Data</th><th>Hora</th><th>Cliente</th><th>Itens</th><th>Pagamento</th><th>Total</th><th>Ações</th></tr></thead>
@@ -355,6 +387,14 @@
         <div class="form-group full">
           <label>Subtítulo do banner</label>
           <input type="text" id="config-hero-subtitulo" placeholder="Ex: Joias selecionadas com carinho para todos os momentos">
+        </div>
+        <div class="form-group full">
+          <label>Modalidades disponíveis agora</label>
+          <div style="display:flex;gap:14px;flex-wrap:wrap">
+            <label class="toggle-row"><input type="checkbox" id="config-entrega-disponivel" checked> Entrega (Moto)</label>
+            <label class="toggle-row"><input type="checkbox" id="config-retirada-disponivel" checked> Retirada</label>
+          </div>
+          <small style="color:var(--muted);font-size:.75rem;display:block;margin-top:4px">Desmarque temporariamente a que não estiver disponível (ex: motoboy indisponível hoje). Pelo menos uma precisa ficar marcada — some da tela de compra quando desmarcada.</small>
         </div>
         <div class="form-group full">
           <label>Dias disponíveis para retirada</label>
@@ -418,6 +458,48 @@
               <label style="font-size:.75rem">Cor de destaque <small style="color:var(--muted)">(categoria ativa)</small></label>
               <input type="color" id="config-cor-destaque" value="#D4AF37">
             </div>
+          </div>
+        </div>
+
+        <div class="form-group full" style="border-top:1px solid var(--border);padding-top:16px;margin-top:4px">
+          <label style="font-size:.95rem;color:var(--gold)"><i class="fa-solid fa-user"></i> Sobre a empreendedora <small style="color:var(--muted);font-weight:400">(aparece num bloco na loja, abaixo dos produtos — deixe o texto em branco para ocultar)</small></label>
+        </div>
+        <div class="form-group full">
+          <label>Nome</label>
+          <input type="text" id="config-sobre-nome" placeholder="Ex: Priscila">
+        </div>
+        <div class="form-group full">
+          <label>Texto sobre ela / a loja</label>
+          <textarea id="config-sobre-texto" placeholder="Conte um pouco da história, o que inspira o trabalho, há quanto tempo faz joias..." style="min-height:100px"></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Foto</label>
+          <div class="img-tabs">
+            <button type="button" id="config-tab-sobre-url" class="btn btn-primary btn-sm" onclick="alternarAbaImagemSobre('url')">
+              <i class="fa-solid fa-link"></i> Colar URL
+            </button>
+            <button type="button" id="config-tab-sobre-upload" class="btn btn-ghost btn-sm" onclick="alternarAbaImagemSobre('upload')">
+              <i class="fa-solid fa-camera"></i> Upload / Câmera
+            </button>
+          </div>
+          <div id="config-sobre-url-area">
+            <input type="text" id="config-sobre-foto" placeholder="https://... ou ./assets/priscila.jpg">
+          </div>
+          <div id="config-sobre-upload-area" style="display:none">
+            <input type="file" id="config-sobre-foto-file" accept="image/*" style="display:none">
+            <div class="upload-btn-area" onclick="document.getElementById('config-sobre-foto-file').click()">
+              <i class="fa-solid fa-cloud-arrow-up" style="font-size:1.4rem;margin-bottom:6px;display:block"></i>
+              Clique para selecionar uma foto<br>
+              <span style="font-size:.78rem">ou tirar foto pela câmera do celular</span>
+            </div>
+            <div class="upload-preview" id="config-sobre-upload-preview">
+              <img id="config-sobre-upload-preview-img" src="" alt="preview">
+              <p id="config-sobre-upload-filename"></p>
+            </div>
+          </div>
+          <div style="margin-top:10px">
+            <p style="font-size:.75rem;color:var(--muted);margin-bottom:6px">Foto atual:</p>
+            <img id="config-sobre-preview-atual" src="" alt="foto atual" style="width:100px;height:100px;object-fit:cover;border-radius:50%;border:1px solid var(--border);display:none">
           </div>
         </div>
       </div>
@@ -779,6 +861,28 @@ document.getElementById("config-banner-imagem-file").addEventListener("change", 
   reader.readAsDataURL(file);
 });
 
+// ── UPLOAD DA FOTO "SOBRE A EMPREENDEDORA" (CONFIGURAÇÕES) ─────────────────
+let _sobreArquivoSelecionado = null;
+
+function alternarAbaImagemSobre(aba) {
+  document.getElementById("config-sobre-url-area").style.display    = aba === "url"    ? "block" : "none";
+  document.getElementById("config-sobre-upload-area").style.display = aba === "upload" ? "block" : "none";
+  document.getElementById("config-tab-sobre-url").className    = "btn btn-sm " + (aba === "url"    ? "btn-primary" : "btn-ghost");
+  document.getElementById("config-tab-sobre-upload").className = "btn btn-sm " + (aba === "upload" ? "btn-primary" : "btn-ghost");
+  if (aba === "url") _sobreArquivoSelecionado = null;
+}
+
+document.getElementById("config-sobre-foto-file").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  _sobreArquivoSelecionado = file;
+  document.getElementById("config-sobre-upload-filename").textContent = file.name;
+  document.getElementById("config-sobre-upload-preview").style.display = "block";
+  const reader = new FileReader();
+  reader.onload = (ev) => { document.getElementById("config-sobre-upload-preview-img").src = ev.target.result; };
+  reader.readAsDataURL(file);
+});
+
 // ── CRUD PRODUTOS ─────────────────────────────────────────────────────────
 function alternarPrazoEncomenda() {
   const encomenda = document.getElementById("form-disponibilidade").value === "encomenda";
@@ -1099,6 +1203,8 @@ function pdvLimparCarrinho() {
   document.getElementById("pdv-cliente").value = "";
   document.getElementById("pdv-pagamento-dividir").checked = false;
   document.getElementById("pdv-valor-pagamento2").value = "";
+  document.getElementById("pdv-valor-recebido1").value = "";
+  document.getElementById("pdv-valor-recebido2").value = "";
   pdvTogglePagamentoDividido();
   renderPdvCart();
 }
@@ -1164,16 +1270,54 @@ function renderPdvCart() {
   document.getElementById("pdv-desconto-total").textContent= "R$ " + desconto.toFixed(2).replace('.',',');
   document.getElementById("pdv-total").textContent         = "R$ " + total.toFixed(2).replace('.',',');
 
+  const dividir    = document.getElementById("pdv-pagamento-dividir").checked;
+  const pagamentos = pdvCalcularPagamentos(total);
+
   const resumo = document.getElementById("pdv-split-resumo");
-  if (document.getElementById("pdv-pagamento-dividir").checked) {
-    const pags = pdvCalcularPagamentos(total);
+  if (dividir) {
     resumo.style.display = "flex";
-    resumo.innerHTML = pags.map(p => `
+    resumo.innerHTML = pagamentos.map(p => `
       <div class="pdv-totals-row"><span>${PAG_LABEL[p.forma] || p.forma}</span><span>R$ ${p.valor.toFixed(2).replace('.',',')}</span></div>
     `).join("");
   } else {
     resumo.style.display = "none";
     resumo.innerHTML = "";
+  }
+
+  renderPdvTroco(pagamentos, dividir);
+}
+
+function atualizarTextoTroco(inputEl, resultEl, devido) {
+  const recebido = parseFloat(inputEl.value) || 0;
+  if (!recebido) { resultEl.textContent = ""; resultEl.className = "pdv-troco-resultado"; return; }
+  const troco = recebido - devido;
+  if (troco < 0) {
+    resultEl.textContent = `Falta R$ ${Math.abs(troco).toFixed(2).replace('.',',')}`;
+    resultEl.className   = "pdv-troco-resultado falta";
+  } else {
+    resultEl.textContent = `Troco: R$ ${troco.toFixed(2).replace('.',',')}`;
+    resultEl.className   = "pdv-troco-resultado ok";
+  }
+}
+
+function renderPdvTroco(pagamentos, dividir) {
+  const cont1 = document.getElementById("pdv-troco1-container");
+  const cont2 = document.getElementById("pdv-troco2-container");
+  const p1 = pagamentos[0];
+  const p2 = pagamentos[1];
+
+  if (p1 && p1.forma === "dinheiro") {
+    cont1.style.display = "block";
+    atualizarTextoTroco(document.getElementById("pdv-valor-recebido1"), document.getElementById("pdv-troco1-resultado"), p1.valor);
+  } else {
+    cont1.style.display = "none";
+  }
+
+  if (dividir && p2 && p2.forma === "dinheiro") {
+    cont2.style.display = "block";
+    atualizarTextoTroco(document.getElementById("pdv-valor-recebido2"), document.getElementById("pdv-troco2-resultado"), p2.valor);
+  } else {
+    cont2.style.display = "none";
   }
 }
 
@@ -1205,10 +1349,20 @@ async function pdvFinalizarVenda() {
     return;
   }
 
+  // Anexa valor recebido / troco a cada pagamento em dinheiro, se informado
+  const recebido1 = parseFloat(document.getElementById("pdv-valor-recebido1").value) || 0;
+  const recebido2 = parseFloat(document.getElementById("pdv-valor-recebido2").value) || 0;
+  const pagamentosComTroco = pagamentos.map((p, idx) => {
+    if (p.forma !== "dinheiro") return p;
+    const recebido = idx === 0 ? recebido1 : recebido2;
+    if (!recebido) return p;
+    return { ...p, valorRecebido: recebido, troco: Math.max(0, recebido - p.valor) };
+  });
+
   const venda = {
     itens: pdvCarrinho.map(i => ({ nome: i.nome, preco: i.preco, qtd: i.qtd })),
     subtotal, desconto, total,
-    pagamentos,
+    pagamentos: pagamentosComTroco,
     pagamento: pagamentos.map(p => PAG_LABEL[p.forma] || p.forma).join(" + "),
     cliente: cliente || null,
     cupom: pdvCupomAplicado ? pdvCupomAplicado.codigo : null,
@@ -1311,6 +1465,8 @@ function renderRelatorio() {
   document.getElementById("relatorio-stat-total").textContent = "R$ " + totalMes.toFixed(2).replace('.',',');
   document.getElementById("relatorio-stat-ticket").textContent= "R$ " + (vendasRelatorio.length ? totalMes / vendasRelatorio.length : 0).toFixed(2).replace('.',',');
 
+  renderRelatorioGrafico();
+
   const tbody = document.getElementById("relatorio-tabela");
   if (!vendasRelatorio.length) {
     tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="fa-solid fa-chart-column"></i><p>Nenhuma venda encontrada neste período.</p></div></td></tr>`;
@@ -1319,9 +1475,132 @@ function renderRelatorio() {
   tbody.innerHTML = vendasRelatorio.map(v => linhaVenda(v, "relatorio", true)).join("");
 }
 
+// ── GRÁFICO DE VENDAS POR DIA (RELATÓRIO) ───────────────────────────────────
+function diasNoMes(ano, mes) {
+  return new Date(ano, mes, 0).getDate();
+}
+
+function arredondarNice(valor) {
+  if (valor <= 0) return 10;
+  const exp   = Math.floor(Math.log10(valor));
+  const base  = Math.pow(10, exp);
+  const passo = valor / base;
+  let nice;
+  if (passo <= 1) nice = 1;
+  else if (passo <= 2) nice = 2;
+  else if (passo <= 5) nice = 5;
+  else nice = 10;
+  return nice * base;
+}
+
+function formatarMoedaCompacta(valor) {
+  if (valor >= 1000) return "R$ " + (valor / 1000).toFixed(1).replace('.', ',') + "K";
+  return "R$ " + Math.round(valor).toLocaleString('pt-BR');
+}
+
+function renderRelatorioGrafico() {
+  const svg = document.getElementById("relatorio-grafico");
+  const tooltip = document.getElementById("relatorio-grafico-tooltip");
+  const wrap = document.getElementById("relatorio-grafico-wrap");
+  if (!svg) return;
+
+  const mesStr = document.getElementById("relatorio-mes").value || mesAtualStr();
+  const [ano, mes] = mesStr.split("-").map(Number);
+  const numDias = diasNoMes(ano, mes);
+
+  const totaisPorDia = new Array(numDias + 1).fill(0);
+  vendasRelatorio.forEach(v => {
+    const dt = v.criadoEm?.toDate ? v.criadoEm.toDate() : null;
+    if (!dt) return;
+    const dia = dt.getDate();
+    totaisPorDia[dia] = (totaisPorDia[dia] || 0) + Number(v.total || 0);
+  });
+
+  const dados = [];
+  for (let d = 1; d <= numDias; d++) dados.push({ dia: d, total: totaisPorDia[d] || 0 });
+
+  const maiorValor = Math.max(0, ...dados.map(d => d.total));
+  const eixoMax = arredondarNice(maiorValor || 1);
+
+  // Geometria (viewBox fixo 800x220; escala com o CSS width:100%)
+  const W = 800, H = 220;
+  const padL = 54, padR = 10, padT = 14, padB = 30;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const baseline = padT + plotH;
+
+  const slot = plotW / numDias;
+  const barW = Math.max(2, Math.min(22, slot - 3));
+
+  // Gridlines + labels do eixo Y (0, metade, máximo)
+  let svgParts = "";
+  [0, 0.5, 1].forEach(frac => {
+    const y = baseline - plotH * frac;
+    const valor = eixoMax * frac;
+    svgParts += `<line class="chart-gridline" x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}"></line>`;
+    svgParts += `<text class="chart-axis-label" x="${padL - 8}" y="${(y + 3).toFixed(1)}" text-anchor="end">${formatarMoedaCompacta(valor)}</text>`;
+  });
+
+  // Dias a rotular no eixo X (seletivo, para não lotar)
+  const passoLabel = numDias > 20 ? 5 : (numDias > 10 ? 2 : 1);
+
+  dados.forEach((d, i) => {
+    const x = padL + i * slot;
+    const alturaBarra = eixoMax > 0 ? (d.total / eixoMax) * plotH : 0;
+    const y = baseline - alturaBarra;
+    const r = 4;
+
+    if (d.total > 0 && alturaBarra > 0.5) {
+      const rr = Math.min(r, barW / 2, alturaBarra);
+      const path = `M${x},${(y + rr).toFixed(1)} Q${x},${y.toFixed(1)} ${(x + rr).toFixed(1)},${y.toFixed(1)} ` +
+        `L${(x + barW - rr).toFixed(1)},${y.toFixed(1)} Q${(x + barW).toFixed(1)},${y.toFixed(1)} ${(x + barW).toFixed(1)},${(y + rr).toFixed(1)} ` +
+        `L${(x + barW).toFixed(1)},${baseline.toFixed(1)} L${x.toFixed(1)},${baseline.toFixed(1)} Z`;
+      svgParts += `<path class="chart-bar" id="chart-bar-${d.dia}" d="${path}"></path>`;
+    }
+
+    // Área de "hit" maior que a barra em si, cobrindo toda a coluna, para hover/foco
+    svgParts += `<rect class="chart-bar-hit" data-dia="${d.dia}" data-total="${d.total}" x="${x.toFixed(1)}" y="${padT}" width="${slot.toFixed(1)}" height="${plotH}" tabindex="0" role="img" aria-label="Dia ${d.dia}: ${formatarMoedaCompacta(d.total)}"></rect>`;
+
+    if (d.dia === 1 || d.dia === numDias || d.dia % passoLabel === 0) {
+      svgParts += `<text class="chart-axis-label" x="${(x + slot / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${d.dia}</text>`;
+    }
+  });
+
+  svg.innerHTML = svgParts;
+
+  const mostrarTooltip = (hitEl) => {
+    const dia   = hitEl.getAttribute("data-dia");
+    const total = Number(hitEl.getAttribute("data-total"));
+    tooltip.innerHTML = `<strong>Dia ${dia}</strong> — R$ ${total.toFixed(2).replace('.', ',')}`;
+    tooltip.hidden = false;
+    const rectSvg = svg.getBoundingClientRect();
+    const rectWrap = wrap.getBoundingClientRect();
+    const escala = rectSvg.width / W;
+    const hitX = Number(hitEl.getAttribute("x")) + Number(hitEl.getAttribute("width")) / 2;
+    const hitY = Number(hitEl.getAttribute("y"));
+    tooltip.style.left = ((hitX * escala) + (rectSvg.left - rectWrap.left)) + "px";
+    tooltip.style.top  = ((hitY * escala) + (rectSvg.top - rectWrap.top) - 6) + "px";
+    const barEl = document.getElementById("chart-bar-" + dia);
+    if (barEl) barEl.classList.add("is-hover");
+  };
+  const esconderTooltip = (hitEl) => {
+    tooltip.hidden = true;
+    const dia = hitEl.getAttribute("data-dia");
+    const barEl = document.getElementById("chart-bar-" + dia);
+    if (barEl) barEl.classList.remove("is-hover");
+  };
+
+  svg.querySelectorAll(".chart-bar-hit").forEach(hitEl => {
+    hitEl.addEventListener("mouseenter", () => mostrarTooltip(hitEl));
+    hitEl.addEventListener("mouseleave", () => esconderTooltip(hitEl));
+    hitEl.addEventListener("focus", () => mostrarTooltip(hitEl));
+    hitEl.addEventListener("blur", () => esconderTooltip(hitEl));
+  });
+}
+
 // ── CONFIGURAÇÕES ─────────────────────────────────────────────────────────
 const CONFIG_PADRAO = {
-  nomeLoja: "Joalheria",
+  nomeLoja: "PG Semi Joias",
   whatsapp: "558182362638",
   retiradaDias: [0,1,2,3,4,5,6],
   retiradaHoraInicio: "08:00",
@@ -1333,7 +1612,12 @@ const CONFIG_PADRAO = {
   corDestaque: "#D4AF37",
   heroTag: "Coleção Exclusiva",
   heroTitulo: "Peças feitas para brilhar",
-  heroSubtitulo: "Joias selecionadas com carinho para todos os momentos"
+  heroSubtitulo: "Joias selecionadas com carinho para todos os momentos",
+  entregaDisponivel: true,
+  retiradaDisponivel: true,
+  sobreNome: "",
+  sobreTexto: "",
+  sobreFoto: ""
 };
 
 async function carregarConfiguracoes() {
@@ -1360,7 +1644,16 @@ async function carregarConfiguracoes() {
     document.getElementById("config-cor-primaria").value   = cfg.corPrimaria;
     document.getElementById("config-cor-secundaria").value = cfg.corSecundaria;
     document.getElementById("config-cor-destaque").value   = cfg.corDestaque;
+    document.getElementById("config-entrega-disponivel").checked  = cfg.entregaDisponivel !== false;
+    document.getElementById("config-retirada-disponivel").checked = cfg.retiradaDisponivel !== false;
+    document.getElementById("config-sobre-nome").value  = cfg.sobreNome  || "";
+    document.getElementById("config-sobre-texto").value = cfg.sobreTexto || "";
+    document.getElementById("config-sobre-foto").value  = cfg.sobreFoto  || "";
+    const sobrePreviewAtual = document.getElementById("config-sobre-preview-atual");
+    if (cfg.sobreFoto) { sobrePreviewAtual.src = cfg.sobreFoto; sobrePreviewAtual.style.display = "block"; }
+    else { sobrePreviewAtual.style.display = "none"; }
     resetarUploadBanner();
+    resetarUploadSobre();
   } catch(e) { toast("Erro ao carregar configurações: " + e.message, "err"); }
 }
 
@@ -1371,6 +1664,15 @@ function resetarUploadBanner() {
   document.getElementById("config-banner-imagem-file").value             = "";
   document.getElementById("config-banner-upload-preview-img").src        = "";
   document.getElementById("config-banner-upload-filename").textContent   = "";
+}
+
+function resetarUploadSobre() {
+  _sobreArquivoSelecionado = null;
+  alternarAbaImagemSobre("url");
+  document.getElementById("config-sobre-upload-preview").style.display = "none";
+  document.getElementById("config-sobre-foto-file").value               = "";
+  document.getElementById("config-sobre-upload-preview-img").src        = "";
+  document.getElementById("config-sobre-upload-filename").textContent   = "";
 }
 
 async function salvarConfiguracoes() {
@@ -1389,10 +1691,15 @@ async function salvarConfiguracoes() {
   const corPrimaria   = document.getElementById("config-cor-primaria").value;
   const corSecundaria = document.getElementById("config-cor-secundaria").value;
   const corDestaque   = document.getElementById("config-cor-destaque").value;
+  const entregaDisponivel  = document.getElementById("config-entrega-disponivel").checked;
+  const retiradaDisponivel = document.getElementById("config-retirada-disponivel").checked;
+  const sobreNome  = document.getElementById("config-sobre-nome").value.trim();
+  const sobreTexto = document.getElementById("config-sobre-texto").value.trim();
 
   if (!nomeLoja || !whatsapp) { toast("Preencha nome da loja e WhatsApp.", "err"); return; }
   if (!horaInicio || !horaFim || horaInicio >= horaFim) { toast("Verifique o horário de início e fim da retirada.", "err"); return; }
   if (!retiradaDias.length) { toast("Selecione ao menos um dia para retirada.", "err"); return; }
+  if (!entregaDisponivel && !retiradaDisponivel) { toast("Deixe ao menos uma modalidade (Entrega ou Retirada) disponível.", "err"); return; }
 
   // Resolve banner: upload tem prioridade sobre URL
   let bannerUrl = document.getElementById("config-banner-imagem").value.trim();
@@ -1405,6 +1712,17 @@ async function salvarConfiguracoes() {
     }
   }
 
+  // Resolve foto "sobre": upload tem prioridade sobre URL
+  let sobreFoto = document.getElementById("config-sobre-foto").value.trim();
+  if (_sobreArquivoSelecionado) {
+    try {
+      sobreFoto = await fazerUploadImagem(_sobreArquivoSelecionado, 900);
+    } catch(e) {
+      toast("Erro ao processar a foto da empreendedora: " + e.message, "err");
+      return;
+    }
+  }
+
   try {
     await db.collection("configuracoes").doc("geral").set({
       nomeLoja, whatsapp, retiradaDias,
@@ -1412,7 +1730,9 @@ async function salvarConfiguracoes() {
       retiradaHoraFim: horaFim,
       retiradaIntervalo: intervalo,
       bannerUrl, corPrimaria, corSecundaria, corDestaque,
-      heroTag, heroTitulo, heroSubtitulo
+      heroTag, heroTitulo, heroSubtitulo,
+      entregaDisponivel, retiradaDisponivel,
+      sobreNome, sobreTexto, sobreFoto
     });
     toast("Configurações salvas!", "ok");
     await carregarConfiguracoes();
