@@ -19,7 +19,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         cartOverlay = document.querySelector(".cart-overlay"),
         closeCartBtn = document.querySelector(".close-cart-btn"),
         cartBody = document.querySelector(".cart-body"),
-        cartBadge = document.querySelector(".cart-badge");
+        cartBadge = document.querySelector(".cart-badge"),
+        cartIconTotalElem = document.getElementById("cart-icon-total");
     const deliveryToggleBtns = document.querySelectorAll(".delivery-btn");
     const deliveryForm = document.getElementById("delivery-form-container"),
         pickupForm = document.getElementById("pickup-form-container");
@@ -31,11 +32,35 @@ document.addEventListener("DOMContentLoaded", async () => {
         cartDiscountElem = document.getElementById("cart-discount"),
         discountLineElem = document.querySelector(".discount-line"),
         totalElem = document.getElementById("cart-total");
-    const finishOrderBtn = document.getElementById("finish-order-btn");
+    const finishOrderBtn = document.getElementById("finish-order-btn"),
+        finishOrderTotalElem = document.getElementById("finish-order-total");
     // Seletores da barra inferior
     const viewCartBanner = document.querySelector(".view-cart-banner");
     const bannerTotalElem = document.getElementById("banner-total");
     const viewCartBannerBtn = document.querySelector(".view-cart-banner-btn");
+
+    // Seletores das etapas do carrinho (1: itens, 2: entrega/retirada, 3: pagamento,
+    // 4: identificação, 5: resumo — mais a tela de sucesso, fora da numeração)
+    const cartStepsIndicator = document.getElementById("cart-steps-indicator"),
+        cartStepsWrap = document.querySelector(".cart-steps-wrap"),
+        cartSteps = document.querySelectorAll(".cart-step[data-step]"),
+        cartStepDots = document.querySelectorAll(".cart-step-dot"),
+        cartItemsCountElem = document.getElementById("cart-items-count"),
+        cartStep1TotalElem = document.getElementById("cart-step1-total-valor"),
+        cartNavButtons = document.getElementById("cart-nav-buttons"),
+        cartNavVoltar = document.getElementById("cart-nav-voltar"),
+        cartNavAvancar = document.getElementById("cart-nav-avancar"),
+        cartNavAvancarTotalElem = document.getElementById("cart-nav-avancar-total"),
+        cartStepSucesso = document.getElementById("cart-step-sucesso"),
+        pedidoSucessoCodigoElem = document.getElementById("pedido-sucesso-codigo"),
+        novoPedidoBtn = document.getElementById("cart-btn-novo-pedido"),
+        resumoItensBloco = document.getElementById("resumo-itens-bloco"),
+        resumoEntregaBloco = document.getElementById("resumo-entrega-bloco"),
+        resumoPagamentoBloco = document.getElementById("resumo-pagamento-bloco"),
+        resumoIdentificacaoBloco = document.getElementById("resumo-identificacao-bloco");
+    let etapaAtual = 1;
+    let etapaMaxAlcancada = 1;
+    const idsPedidoGerados = new Set();
 
     // Seletores do modal de detalhes do produto (carrossel de fotos)
     const detailOverlay = document.getElementById("detail-overlay"),
@@ -308,6 +333,185 @@ document.addEventListener("DOMContentLoaded", async () => {
         cartSidebar.classList.remove("show");
         cartOverlay.classList.remove("show");
         unlockScroll();
+    };
+
+    // --- ETAPAS DO CARRINHO (1: itens · 2: entrega/retirada · 3: pagamento · 4: identificação · 5: resumo) ---
+    // Gera um código de pedido de 8 caracteres (2 letras + 6 alfanuméricos), sem usar
+    // caracteres fáceis de confundir (O/0, I/1). Não há como garantir 100% de unicidade
+    // contra pedidos antigos sem gravar todos os pedidos no Firestore (o que mudaria o
+    // schema do banco) — mas o espaço de combinações é enorme (mais de 600 bilhões), então
+    // a chance de repetição é desprezível na prática. Dentro da mesma sessão, ainda
+    // evitamos repetir gerando de novo em caso de colisão.
+    const gerarIdPedido = () => {
+        const LETRAS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+        const ALFANUM = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        const sorteia = (chars) => chars[Math.floor(Math.random() * chars.length)];
+        let id;
+        do {
+            id = sorteia(LETRAS) + sorteia(LETRAS);
+            for (let i = 0; i < 6; i++) id += sorteia(ALFANUM);
+        } while (idsPedidoGerados.has(id));
+        idsPedidoGerados.add(id);
+        return id;
+    };
+
+    const validarCampos = (ids) => {
+        let valid = true;
+        ids.forEach((id) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            let isFieldValid = el.value.trim() !== "";
+
+            if (id.includes("nome") && isFieldValid) {
+                if (el.value.trim().split(" ").filter((word) => word).length < 2) {
+                    isFieldValid = false;
+                }
+            }
+
+            if (!isFieldValid) {
+                el.classList.add("error");
+                valid = false;
+            } else {
+                el.classList.remove("error");
+            }
+        });
+        if (!valid) {
+            alert("Por favor, preencha todos os campos obrigatórios marcados em vermelho.");
+        }
+        return valid;
+    };
+
+    const validarEtapaAtual = () => {
+        if (etapaAtual === 1) {
+            if (carrinho.length === 0) {
+                alert("Seu carrinho está vazio. Adicione produtos antes de continuar.");
+                return false;
+            }
+            return true;
+        }
+        if (etapaAtual === 2) {
+            if (tipoEntrega === "pickup") {
+                const dataInput = document.getElementById("pickup-date");
+                if (dataInput.value) {
+                    const [ano, mes, dia] = dataInput.value.split("-").map(Number);
+                    const diaSemana = new Date(ano, mes - 1, dia).getDay();
+                    if (!configLoja.retiradaDias.includes(diaSemana)) {
+                        dataInput.classList.add("error");
+                        alert("A loja não realiza retiradas no dia selecionado. Escolha outra data.");
+                        return false;
+                    }
+                }
+                return validarCampos(["pickup-date", "pickup-time"]);
+            }
+            return validarCampos(["delivery-cep", "delivery-address"]);
+        }
+        if (etapaAtual === 4) {
+            return validarCampos(["identificacao-nome", "identificacao-telefone"]);
+        }
+        return true;
+    };
+
+    const renderResumo = () => {
+        const subtotal = carrinho.reduce((acc, item) => acc + item.preco * item.quantidade, 0);
+        const discountAmount = calcularDesconto(subtotal);
+
+        resumoItensBloco.innerHTML = `
+            <h5>Itens (${carrinho.reduce((acc, i) => acc + i.quantidade, 0)})</h5>
+            <ul class="resumo-lista">
+                ${carrinho.map((item) => `
+                    <li>
+                        <span>${item.quantidade}x ${item.nome}${item.tamanhoSelecionado ? ` (Tam. ${item.tamanhoSelecionado})` : ""}</span>
+                        <span class="resumo-item-valor">${formatarMoeda(item.preco * item.quantidade)}</span>
+                    </li>`).join("")}
+            </ul>`;
+
+        if (tipoEntrega === "delivery") {
+            const cep = document.getElementById("delivery-cep").value;
+            const endereco = document.getElementById("delivery-address").value;
+            resumoEntregaBloco.innerHTML = `
+                <h5>Entrega (Moto)</h5>
+                <p>CEP: ${cep}</p>
+                <p>Endereço: ${endereco}</p>`;
+        } else {
+            const dataInput = document.getElementById("pickup-date").value;
+            const hora = document.getElementById("pickup-time").value;
+            let dataFormatada = "";
+            if (dataInput) {
+                const [year, month, day] = dataInput.split("-");
+                dataFormatada = `${day}/${month}/${year}`;
+            }
+            resumoEntregaBloco.innerHTML = `
+                <h5>Retirada</h5>
+                <p>Data: ${dataFormatada}</p>
+                <p>Hora: ${hora}</p>`;
+        }
+
+        const paymentMethod = document.querySelector('input[name="payment"]:checked')?.value || "";
+        const personalizacao = document.getElementById("personalizacao-input")?.value.trim();
+        const embrulharPresente = document.getElementById("gift-wrap-checkbox")?.checked;
+        let pagamentoHtml = `<h5>Pagamento</h5><p>${paymentMethod}`;
+        if (paymentMethod === "Dinheiro") {
+            const troco = document.getElementById("troco-para").value;
+            pagamentoHtml += troco ? ` (Troco para R$ ${troco})` : " (Não precisa de troco)";
+        }
+        pagamentoHtml += "</p>";
+        if (personalizacao) pagamentoHtml += `<p>Gravação/personalização: ${personalizacao}</p>`;
+        if (embrulharPresente) pagamentoHtml += `<p>Embalagem para presente: Sim</p>`;
+        if (appliedCoupon) pagamentoHtml += `<p>Cupom: ${appliedCoupon.codigo} (- ${formatarMoeda(discountAmount)})</p>`;
+        resumoPagamentoBloco.innerHTML = pagamentoHtml;
+
+        const nome = document.getElementById("identificacao-nome").value;
+        const telefone = document.getElementById("identificacao-telefone").value;
+        resumoIdentificacaoBloco.innerHTML = `
+            <h5>Seus dados</h5>
+            <p>${nome}</p>
+            <p>${telefone}</p>`;
+    };
+
+    const mostrarEtapa = (n) => {
+        etapaAtual = n;
+        if (n > etapaMaxAlcancada) etapaMaxAlcancada = n;
+        cartSteps.forEach((el) => { el.hidden = Number(el.dataset.step) !== n; });
+        cartStepDots.forEach((dot) => {
+            const step = Number(dot.dataset.step);
+            dot.classList.toggle("active", step === n);
+            // "done" também controla se o ponto é clicável (CSS: cursor:pointer só em .done) —
+            // por isso usa etapaMaxAlcancada (até onde o cliente já validou), não só "step < n".
+            dot.classList.toggle("done", step !== n && step <= etapaMaxAlcancada);
+        });
+        cartNavVoltar.hidden = n === 1;
+        cartNavAvancar.hidden = n === 5;
+        finishOrderBtn.hidden = n !== 5;
+        if (n === 5) renderResumo();
+        cartStepsWrap.scrollTop = 0;
+    };
+
+    const mostrarSucesso = (pedidoId) => {
+        cartSteps.forEach((el) => { el.hidden = true; });
+        cartStepsIndicator.hidden = true;
+        cartNavButtons.hidden = true;
+        pedidoSucessoCodigoElem.textContent = pedidoId;
+        cartStepSucesso.hidden = false;
+        cartStepsWrap.scrollTop = 0;
+    };
+
+    const iniciarNovoPedido = () => {
+        carrinho = [];
+        appliedCoupon = null;
+        couponInput.value = "";
+        couponFeedback.textContent = "";
+        couponFeedback.classList.remove("success", "error");
+        const personalizacaoInput = document.getElementById("personalizacao-input");
+        if (personalizacaoInput) personalizacaoInput.value = "";
+        const giftWrap = document.getElementById("gift-wrap-checkbox");
+        if (giftWrap) giftWrap.checked = false;
+        atualizarCarrinho();
+        cartStepsIndicator.hidden = false;
+        cartNavButtons.hidden = false;
+        cartStepSucesso.hidden = true;
+        etapaMaxAlcancada = 1;
+        mostrarEtapa(1);
+        fecharCarrinho();
     };
 
     // --- MODAL DE DETALHES DO PRODUTO (carrossel de fotos) ---
@@ -644,7 +848,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                             <img src="${item.imagem}" alt="${item.nome}" class="cart-item-img">
                             <div class="cart-item-info">
                                 <h4 class="cart-item-name">${item.nome}${item.tamanhoSelecionado ? ` <span class="cart-item-size">(Tam. ${item.tamanhoSelecionado})</span>` : ""}</h4>
-                                <p class="cart-item-price">${formatarMoeda(item.preco)}</p>
+                                ${item.descricao ? `<p class="cart-item-desc">${item.descricao.length > 70 ? item.descricao.substring(0, 70) + "…" : item.descricao}</p>` : ""}
+                                <p class="cart-item-price">${formatarMoeda(item.preco)}${item.quantidade > 1 ? ` <span class="cart-item-price-total">(${item.quantidade}x = ${formatarMoeda(item.preco * item.quantidade)})</span>` : ""}</p>
                                 <div class="cart-item-controls">
                                     <button class="quantity-btn" data-action="diminuir">-</button>
                                     <span class="quantity">${item.quantidade}</span>
@@ -656,6 +861,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 )
                 .join("");
         }
+        const qtdTotalItens = carrinho.reduce((acc, item) => acc + item.quantidade, 0);
+        cartItemsCountElem.textContent = `${qtdTotalItens} ${qtdTotalItens === 1 ? "item" : "itens"}`;
         const subtotal = carrinho.reduce(
             (acc, item) => acc + item.preco * item.quantidade,
             0,
@@ -683,10 +890,12 @@ document.addEventListener("DOMContentLoaded", async () => {
             discountLineElem.style.display = "none";
         }
         totalElem.textContent = formatarMoeda(total);
-        cartBadge.textContent = carrinho.reduce(
-            (acc, item) => acc + item.quantidade,
-            0,
-        );
+        cartBadge.textContent = qtdTotalItens;
+        cartIconTotalElem.textContent = formatarMoeda(total);
+        cartStep1TotalElem.textContent = formatarMoeda(total);
+        cartNavAvancarTotalElem.textContent = `(${formatarMoeda(total)})`;
+        finishOrderTotalElem.textContent = `— ${formatarMoeda(total)}`;
+        cartNavAvancar.disabled = carrinho.length === 0 && etapaAtual === 1;
         finishOrderBtn.disabled = carrinho.length === 0;
 
         if (carrinho.length > 0 && window.innerWidth <= 768) {
@@ -746,63 +955,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     };
 
     const finalizarPedido = () => {
-        let valid = true;
-        let fieldsToValidate = [];
-
-        if (tipoEntrega === "delivery") {
-            fieldsToValidate = [
-                "delivery-name",
-                "delivery-phone",
-                "delivery-cep",
-                "delivery-address",
-            ];
-        } else {
-            fieldsToValidate = ["pickup-name", "pickup-date", "pickup-time"];
-        }
-
-        if (tipoEntrega === "pickup") {
-            const dataInput = document.getElementById("pickup-date");
-            if (dataInput.value) {
-                const [ano, mes, dia] = dataInput.value.split("-").map(Number);
-                const diaSemana = new Date(ano, mes - 1, dia).getDay();
-                if (!configLoja.retiradaDias.includes(diaSemana)) {
-                    dataInput.classList.add("error");
-                    alert("A loja não realiza retiradas no dia selecionado. Escolha outra data.");
-                    return;
-                }
-            }
-        }
-
-        fieldsToValidate.forEach((id) => {
-            const el = document.getElementById(id);
-            let isFieldValid = el.value.trim() !== "";
-
-            if (id.includes("name") && isFieldValid) {
-                if (
-                    el.value
-                        .trim()
-                        .split(" ")
-                        .filter((word) => word).length < 2
-                ) {
-                    isFieldValid = false;
-                }
-            }
-
-            if (!isFieldValid) {
-                el.classList.add("error");
-                valid = false;
-            } else {
-                el.classList.remove("error");
-            }
-        });
-
-        if (!valid) {
-            alert(
-                "Por favor, preencha todos os campos obrigatórios marcados em vermelho.",
-            );
+        // Rede de segurança: os campos já foram validados etapa a etapa, mas confere
+        // de novo aqui (ex: caso o cliente volte numa etapa pelos pontinhos e apague algo).
+        if (carrinho.length === 0) {
+            alert("Seu carrinho está vazio.");
             return;
         }
 
+        const fieldsToValidate = tipoEntrega === "delivery"
+            ? ["delivery-cep", "delivery-address", "identificacao-nome", "identificacao-telefone"]
+            : ["pickup-date", "pickup-time", "identificacao-nome", "identificacao-telefone"];
+
+        if (!validarCampos(fieldsToValidate)) return;
+
+        const pedidoId = gerarIdPedido();
         const numeroWhatsApp = configLoja.whatsapp;
         const itensPedido = carrinho
             .map((item) => `  - ${item.quantidade}x ${item.nome}${item.tamanhoSelecionado ? ` (Tam. ${item.tamanhoSelecionado})` : ""}`)
@@ -826,7 +992,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (embrulharPresente) extrasInfo += `\n*Embalagem para presente:* Sim`;
 
         const total = subtotal - discountAmount;
-        let mensagem = `*-- NOVO PEDIDO ${configLoja.nomeLoja} --*\n\n*Itens:*\n${itensPedido}\n\n*Subtotal:* ${formatarMoeda(
+        let mensagem = `*-- NOVO PEDIDO ${configLoja.nomeLoja} --*\n*Nº do Pedido:* #${pedidoId}\n\n*Itens:*\n${itensPedido}\n\n*Subtotal:* ${formatarMoeda(
             subtotal,
         )}${cupomInfo}\n*Total:* ${formatarMoeda(
             total,
@@ -843,24 +1009,26 @@ document.addEventListener("DOMContentLoaded", async () => {
                 : " (Não precisa de troco)";
         }
 
-        if (tipoEntrega === "delivery") {
-            const nome = document.getElementById("delivery-name").value;
-            const phone = document.getElementById("delivery-phone").value;
-            const address = document.getElementById("delivery-address").value;
+        const nome = document.getElementById("identificacao-nome").value;
+        const telefone = document.getElementById("identificacao-telefone").value;
 
-            mensagem += `*Tipo de Pedido:* Entrega (Moto)\n\n*Nome:* ${nome}\n*Telefone:* ${phone}\n*Endereço:* ${address}\n\n${paymentInfo}`;
+        if (tipoEntrega === "delivery") {
+            const address = document.getElementById("delivery-address").value;
+            const cep = document.getElementById("delivery-cep").value;
+
+            mensagem += `*Tipo de Pedido:* Entrega (Moto)\n\n*Nome:* ${nome}\n*Telefone:* ${telefone}\n*CEP:* ${cep}\n*Endereço:* ${address}\n\n${paymentInfo}`;
         } else {
-            const nome = document.getElementById("pickup-name").value;
             const dataInput = document.getElementById("pickup-date").value;
             const hora = document.getElementById("pickup-time").value;
             const [year, month, day] = dataInput.split("-");
             const dataFormatada = `${day}/${month}/${year}`;
 
-            mensagem += `*Tipo de Pedido:* Retirada\n\n*Nome para Retirada:* ${nome}\n*Data Agendada:* ${dataFormatada}\n*Hora Agendada:* ${hora}\n\n${paymentInfo}`;
+            mensagem += `*Tipo de Pedido:* Retirada\n\n*Nome para Retirada:* ${nome}\n*Telefone:* ${telefone}\n*Data Agendada:* ${dataFormatada}\n*Hora Agendada:* ${hora}\n\n${paymentInfo}`;
         }
 
         const url = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensagem)}`;
         window.open(url, "_blank");
+        mostrarSucesso(pedidoId);
     };
 
     // --- EVENT LISTENERS ---
@@ -959,7 +1127,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Remove o erro ao digitar
     document
         .querySelectorAll(
-            "#delivery-form-container input[required], #pickup-form-container input[required], #pickup-form-container select[required]",
+            "#delivery-form-container input[required], #pickup-form-container input[required], #pickup-form-container select[required], #cart-step-4 input[required]",
         )
         .forEach((input) => {
             input.addEventListener("input", () => {
@@ -967,8 +1135,25 @@ document.addEventListener("DOMContentLoaded", async () => {
             });
         });
 
+    // Navegação entre as 5 etapas do carrinho
+    cartNavAvancar.addEventListener("click", () => {
+        if (!validarEtapaAtual()) return;
+        if (etapaAtual < 5) mostrarEtapa(etapaAtual + 1);
+    });
+    cartNavVoltar.addEventListener("click", () => {
+        if (etapaAtual > 1) mostrarEtapa(etapaAtual - 1);
+    });
+    cartStepsIndicator.addEventListener("click", (e) => {
+        const dot = e.target.closest(".cart-step-dot");
+        if (!dot) return;
+        const step = Number(dot.dataset.step);
+        if (step <= etapaMaxAlcancada) mostrarEtapa(step);
+    });
+    novoPedidoBtn.addEventListener("click", iniciarNovoPedido);
+
     // --- INICIALIZAÇÃO ---
     renderCategorias();
     filtrarEMostrarProdutos();
     atualizarCarrinho();
+    mostrarEtapa(1);
 });
