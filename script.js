@@ -12,6 +12,12 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 // ─────────────────────────────────────────────────────────────────────────────
 
+// ─── CRÉDITO DO PRODUTOR (TF SOLUTIONS) ────────────────────────────────────────
+// WhatsApp da TF Solutions, produtora deste site/sistema — usado só no link de
+// crédito do rodapé (não é dado da loja, não vem do Firestore).
+const TF_SOLUTIONS_WHATSAPP = "5551982165186";
+// ─────────────────────────────────────────────────────────────────────────────
+
 document.addEventListener("DOMContentLoaded", async () => {
     // --- SELETORES GLOBAIS ---
     const cartIcon = document.querySelector(".cart-icon"),
@@ -86,8 +92,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         guiaTamanhoLink = document.getElementById("guia-tamanho-link");
 
     // Seletores do logo (ícone padrão ou imagem própria, definida pelo admin)
-    const logoIconEl = document.getElementById("logo-icon"),
-        logoImgEl = document.getElementById("logo-img");
+    const logoImgEl = document.getElementById("logo-img");
 
     // Seletores para o sistema de filtro
     const categoriesBar = document.querySelector(".categories-bar");
@@ -140,6 +145,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         retiradaHoraInicio: "08:00",
         retiradaHoraFim: "18:00",
         retiradaIntervalo: 60,
+        retiradaPausaInicio: "",
+        retiradaPausaFim: "",
         bannerUrl: "",
         corPrimaria: "#B08D57",
         corSecundaria: "#1C1B1F",
@@ -148,6 +155,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         heroTitulo: "Peças feitas para brilhar",
         heroSubtitulo: "Joias selecionadas com carinho para todos os momentos",
         heroCorFundo: "#0B1220",
+        heroCorFundoFim: "",
         logoUrl: "",
         entregaDisponivel: true,
         retiradaDisponivel: true,
@@ -204,15 +212,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         const logoTitleEl = document.querySelector(".logo h1");
         if (logoTitleEl) logoTitleEl.textContent = configLoja.nomeLoja;
 
-        // Logo: imagem própria (definida pelo admin) no lugar do ícone de diamante padrão
+        // Logo: imagem própria (definida pelo admin) — sem imagem cadastrada, o espaço fica vazio
         if (configLoja.logoUrl) {
             logoImgEl.src = configLoja.logoUrl;
             logoImgEl.alt = configLoja.nomeLoja;
             logoImgEl.hidden = false;
-            if (logoIconEl) logoIconEl.hidden = true;
         } else {
             logoImgEl.hidden = true;
-            if (logoIconEl) logoIconEl.hidden = false;
         }
 
         const heroTagEl = document.querySelector(".hero-tag"),
@@ -223,15 +229,30 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (heroTituloEl && configLoja.heroTitulo) heroTituloEl.textContent = configLoja.heroTitulo;
         if (heroSubtituloEl && configLoja.heroSubtitulo) heroSubtituloEl.textContent = configLoja.heroSubtitulo;
         if (heroSectionEl && configLoja.heroCorFundo) {
-            root.style.setProperty("--hero-bg-color", configLoja.heroCorFundo);
-            // Se a cor escolhida for clara, troca o texto/tag pra tons escuros (senão fica ilegível)
-            heroSectionEl.classList.toggle("hero-section--claro", corEhClara(configLoja.heroCorFundo));
+            if (configLoja.heroCorFundoFim) {
+                // Degradê entre as duas cores escolhidas pelo admin
+                root.style.setProperty("--hero-bg-color", `linear-gradient(135deg, ${configLoja.heroCorFundo}, ${configLoja.heroCorFundoFim})`);
+                // Só troca pra texto escuro se as DUAS cores forem claras — com uma cor escura no meio,
+                // o texto branco continua legível em praticamente todo o degradê.
+                heroSectionEl.classList.toggle("hero-section--claro", corEhClara(configLoja.heroCorFundo) && corEhClara(configLoja.heroCorFundoFim));
+            } else {
+                root.style.setProperty("--hero-bg-color", configLoja.heroCorFundo);
+                // Se a cor escolhida for clara, troca o texto/tag pra tons escuros (senão fica ilegível)
+                heroSectionEl.classList.toggle("hero-section--claro", corEhClara(configLoja.heroCorFundo));
+            }
         }
 
         const footerEl = document.querySelector("footer p");
         if (footerEl) {
             const ano = new Date().getFullYear();
             footerEl.textContent = `${ano} - ${configLoja.nomeLoja}. Todos os direitos reservados`;
+        }
+
+        // Crédito da TF Solutions (produtora do site/sistema) no rodapé
+        const footerCreditLinkEl = document.getElementById("footer-credit-link");
+        if (footerCreditLinkEl) {
+            const msg = "Olá! Vi o site da " + configLoja.nomeLoja + " e queria saber mais sobre esse site/sistema.";
+            footerCreditLinkEl.href = `https://wa.me/${TF_SOLUTIONS_WHATSAPP}?text=${encodeURIComponent(msg)}`;
         }
 
         const pickupDateInput = document.getElementById("pickup-date");
@@ -247,8 +268,17 @@ document.addEventListener("DOMContentLoaded", async () => {
             const inicioMin = hIni * 60 + mIni;
             const fimMin = hFim * 60 + mFim;
             const passo = configLoja.retiradaIntervalo || 60;
+            // Horário bloqueado pelo admin (ex: pausa/compromisso pessoal) — some das opções, se configurado
+            let pausaInicioMin = null, pausaFimMin = null;
+            if (configLoja.retiradaPausaInicio && configLoja.retiradaPausaFim) {
+                const [hPI, mPI] = configLoja.retiradaPausaInicio.split(":").map(Number);
+                const [hPF, mPF] = configLoja.retiradaPausaFim.split(":").map(Number);
+                pausaInicioMin = hPI * 60 + mPI;
+                pausaFimMin = hPF * 60 + mPF;
+            }
             let opcoes = `<option value="" disabled selected>Selecione</option>`;
             for (let m = inicioMin; m <= fimMin; m += passo) {
+                if (pausaInicioMin !== null && m >= pausaInicioMin && m < pausaFimMin) continue;
                 const h = String(Math.floor(m / 60)).padStart(2, "0");
                 const min = String(m % 60).padStart(2, "0");
                 opcoes += `<option value="${h}:${min}">${h}:${min}</option>`;
@@ -303,6 +333,16 @@ document.addEventListener("DOMContentLoaded", async () => {
                     aboutLinkEl.hidden = false;
                 } else {
                     aboutLinkEl.hidden = true;
+                }
+            }
+            const aboutWhatsappEl = document.getElementById("about-whatsapp-link");
+            if (aboutWhatsappEl) {
+                if (configLoja.whatsapp) {
+                    const msg = "Olá! Vi a loja " + configLoja.nomeLoja + " e gostaria de saber mais.";
+                    aboutWhatsappEl.href = `https://wa.me/${configLoja.whatsapp}?text=${encodeURIComponent(msg)}`;
+                    aboutWhatsappEl.hidden = false;
+                } else {
+                    aboutWhatsappEl.hidden = true;
                 }
             }
             aboutSection.hidden = false;

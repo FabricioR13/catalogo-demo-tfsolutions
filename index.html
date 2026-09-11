@@ -20,7 +20,6 @@
 <body>
     <header>
         <div class="logo">
-            <i class="fa-solid fa-gem" id="logo-icon" aria-hidden="true"></i>
             <img class="logo-img" id="logo-img" src="" alt="" hidden>
             <h1>PG Semi Joias</h1>
         </div>
@@ -74,9 +73,14 @@
                 <span class="about-tag">Quem faz</span>
                 <h2 id="about-nome"></h2>
                 <p id="about-texto"></p>
-                <a class="about-link" id="about-link" href="" target="_blank" rel="noopener" hidden>
-                    <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Conheça mais
-                </a>
+                <div class="about-links">
+                    <a class="about-link about-link-instagram" id="about-link" href="" target="_blank" rel="noopener" hidden>
+                        <i class="fa-brands fa-instagram" aria-hidden="true"></i> Instagram
+                    </a>
+                    <a class="about-link about-link-whatsapp" id="about-whatsapp-link" href="" target="_blank" rel="noopener" hidden>
+                        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Fale no WhatsApp
+                    </a>
+                </div>
             </div>
         </div>
     </section>
@@ -271,6 +275,7 @@
 
     <footer>
         <p>2026 - PG Semi Joias. Todos os direitos reservados</p>
+        <p class="footer-credit">Site desenvolvido por <a href="#" id="footer-credit-link" target="_blank" rel="noopener">TF Solutions</a></p>
     </footer>
 
     <!-- Modal de detalhes do produto (abre ao clicar na foto do card) -->
