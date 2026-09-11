@@ -354,11 +354,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     };
 
     const adicionarAoCarrinho = (produtoId, productCard) => {
-        if (productCard) animacaoVoarParaCarrinho(productCard);
         const produto = produtos.find((p) => p.id === produtoId);
         if (!produto) return;
 
         const itemNoCarrinho = carrinho.find((item) => item.id === produtoId);
+        const qtdAtual = itemNoCarrinho ? itemNoCarrinho.quantidade : 0;
+        if (
+            produto.estoque !== undefined &&
+            produto.estoque !== null &&
+            qtdAtual + 1 > Number(produto.estoque)
+        ) {
+            alert(
+                `Ops! Só temos ${produto.estoque} unidade(s) de "${produto.nome}" disponível(is) no momento.`,
+            );
+            return;
+        }
+
+        if (productCard) animacaoVoarParaCarrinho(productCard);
         if (itemNoCarrinho) itemNoCarrinho.quantidade++;
         else carrinho.push({ ...produto, quantidade: 1 });
         atualizarCarrinho();
@@ -367,8 +379,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     const alterarQuantidade = (produtoId, acao) => {
         const item = carrinho.find((i) => i.id === produtoId);
         if (!item) return;
-        if (acao === "aumentar") item.quantidade++;
-        else if (acao === "diminuir") {
+        if (acao === "aumentar") {
+            const produto = produtos.find((p) => p.id === produtoId);
+            if (
+                produto &&
+                produto.estoque !== undefined &&
+                produto.estoque !== null &&
+                item.quantidade + 1 > Number(produto.estoque)
+            ) {
+                alert(
+                    `Ops! Só temos ${produto.estoque} unidade(s) de "${produto.nome}" disponível(is) no momento.`,
+                );
+                return;
+            }
+            item.quantidade++;
+        } else if (acao === "diminuir") {
             item.quantidade--;
             if (item.quantidade <= 0)
                 carrinho = carrinho.filter((i) => i.id !== produtoId);
