@@ -49,16 +49,20 @@ document.addEventListener("DOMContentLoaded", async () => {
         detailNomeEl = document.getElementById("detail-nome"),
         detailDetailsEl = document.getElementById("detail-details"),
         detailDescricaoEl = document.getElementById("detail-descricao"),
-        detailGuiaLink = document.getElementById("detail-guia-link"),
+        detailSizeSelect = document.getElementById("detail-size-select"),
         detailTagEl = document.getElementById("detail-tag"),
         detailPriceEl = document.getElementById("detail-price"),
         detailComprarBtn = document.getElementById("detail-comprar-btn");
 
-    // Seletores do modal "Guia de tamanho de anel"
+    // Seletores do modal "Guia de tamanho de anel" (acessível só de um lugar: ao lado das categorias)
     const guiaOverlay = document.getElementById("guia-overlay"),
         guiaModal = document.getElementById("guia-modal"),
         guiaClose = document.getElementById("guia-close"),
-        footerGuiaLink = document.getElementById("footer-guia-link");
+        guiaTamanhoLink = document.getElementById("guia-tamanho-link");
+
+    // Seletores do logo (ícone padrão ou imagem própria, definida pelo admin)
+    const logoIconEl = document.getElementById("logo-icon"),
+        logoImgEl = document.getElementById("logo-img");
 
     // Seletores para o sistema de filtro
     const categoriesBar = document.querySelector(".categories-bar");
@@ -118,6 +122,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         heroTag: "Coleção Exclusiva",
         heroTitulo: "Peças feitas para brilhar",
         heroSubtitulo: "Joias selecionadas com carinho para todos os momentos",
+        heroCorFundo: "#0B1220",
+        logoUrl: "",
         entregaDisponivel: true,
         retiradaDisponivel: true,
         sobreNome: "",
@@ -143,6 +149,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     let categoriaAtiva = "all";
     let termoBusca = "";
 
+    // Calcula se uma cor hexadecimal é "clara" (pra decidir se o texto por cima
+    // dela deve ficar branco ou escuro, e continuar legível).
+    const corEhClara = (hex) => {
+        const c = (hex || "").replace("#", "");
+        if (c.length !== 6) return false;
+        const r = parseInt(c.substr(0, 2), 16) / 255,
+            g = parseInt(c.substr(2, 2), 16) / 255,
+            b = parseInt(c.substr(4, 2), 16) / 255;
+        const lin = (v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+        const luminancia = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+        return luminancia > 0.5;
+    };
+
     const aplicarConfiguracoesDaLoja = () => {
         document.title = configLoja.nomeLoja;
 
@@ -160,12 +179,29 @@ document.addEventListener("DOMContentLoaded", async () => {
         const logoTitleEl = document.querySelector(".logo h1");
         if (logoTitleEl) logoTitleEl.textContent = configLoja.nomeLoja;
 
+        // Logo: imagem própria (definida pelo admin) no lugar do ícone de diamante padrão
+        if (configLoja.logoUrl) {
+            logoImgEl.src = configLoja.logoUrl;
+            logoImgEl.alt = configLoja.nomeLoja;
+            logoImgEl.hidden = false;
+            if (logoIconEl) logoIconEl.hidden = true;
+        } else {
+            logoImgEl.hidden = true;
+            if (logoIconEl) logoIconEl.hidden = false;
+        }
+
         const heroTagEl = document.querySelector(".hero-tag"),
             heroTituloEl = document.querySelector(".hero-content h2"),
-            heroSubtituloEl = document.querySelector(".hero-content p");
+            heroSubtituloEl = document.querySelector(".hero-content p"),
+            heroSectionEl = document.querySelector(".hero-section");
         if (heroTagEl && configLoja.heroTag) heroTagEl.textContent = configLoja.heroTag;
         if (heroTituloEl && configLoja.heroTitulo) heroTituloEl.textContent = configLoja.heroTitulo;
         if (heroSubtituloEl && configLoja.heroSubtitulo) heroSubtituloEl.textContent = configLoja.heroSubtitulo;
+        if (heroSectionEl && configLoja.heroCorFundo) {
+            root.style.setProperty("--hero-bg-color", configLoja.heroCorFundo);
+            // Se a cor escolhida for clara, troca o texto/tag pra tons escuros (senão fica ilegível)
+            heroSectionEl.classList.toggle("hero-section--claro", corEhClara(configLoja.heroCorFundo));
+        }
 
         const footerEl = document.querySelector("footer p");
         if (footerEl) {
@@ -340,12 +376,17 @@ document.addEventListener("DOMContentLoaded", async () => {
             detailTagEl.hidden = true;
         }
 
-        // Guia de tamanhos: mostrado quando o produto parece ser um anel (categoria ou
-        // o campo "tamanho/aro" sugerem isso) — é só um atalho útil, não obrigatório.
-        const pareceAnel =
-            (produto.categoria || "").toLowerCase().includes("anel") ||
-            (produto.tamanho || "").toLowerCase().includes("aro");
-        detailGuiaLink.hidden = !pareceAnel;
+        // Seletor de tamanho: só aparece quando o produto tem mais de um tamanho
+        // cadastrado no admin (campo "tamanhos") — o cliente precisa escolher antes de comprar.
+        const temTamanhos = Array.isArray(produto.tamanhos) && produto.tamanhos.length > 1;
+        if (temTamanhos) {
+            detailSizeSelect.innerHTML =
+                `<option value="" selected disabled>Escolha o tamanho</option>` +
+                produto.tamanhos.map((t) => `<option value="${t}">${t}</option>`).join("");
+            detailSizeSelect.hidden = false;
+        } else {
+            detailSizeSelect.hidden = true;
+        }
 
         detailPriceEl.textContent = formatarMoeda(produto.preco);
         detailComprarBtn.disabled = esgotado;
@@ -375,7 +416,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
     detailComprarBtn.addEventListener("click", () => {
         if (!detailProdutoAtual || detailComprarBtn.disabled) return;
-        adicionarAoCarrinho(detailProdutoAtual.id, null);
+        if (!detailSizeSelect.hidden && !detailSizeSelect.value) {
+            alert("Escolha o tamanho antes de adicionar ao carrinho.");
+            detailSizeSelect.focus();
+            return;
+        }
+        adicionarAoCarrinho(detailProdutoAtual.id, null, detailSizeSelect.hidden ? null : detailSizeSelect.value);
         fecharDetalhe();
     });
 
@@ -393,8 +439,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     };
     guiaClose.addEventListener("click", fecharGuia);
     guiaOverlay.addEventListener("click", fecharGuia);
-    footerGuiaLink.addEventListener("click", abrirGuia);
-    detailGuiaLink.addEventListener("click", abrirGuia);
+    guiaTamanhoLink.addEventListener("click", abrirGuia);
 
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
@@ -467,6 +512,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             );
         }
 
+        // Produtos em destaque aparecem primeiro (mantendo a ordem entre eles estável)
+        produtosFiltrados = [...produtosFiltrados].sort(
+            (a, b) => (b.destaque ? 1 : 0) - (a.destaque ? 1 : 0),
+        );
+
         // Renderizar produtos filtrados
         const container = document.querySelector(".products-container");
         if (produtosFiltrados.length === 0) {
@@ -496,6 +546,15 @@ document.addEventListener("DOMContentLoaded", async () => {
                     const badgeDestaque = p.destaque
                         ? `<span class="product-badge-destaque"><i class="fa-solid fa-star" aria-hidden="true"></i> Destaque</span>`
                         : "";
+                    // Seletor de tamanho: só aparece quando há mais de um tamanho cadastrado —
+                    // o cliente precisa escolher um antes de conseguir comprar.
+                    const temTamanhos = Array.isArray(p.tamanhos) && p.tamanhos.length > 1;
+                    const seletorTamanho = temTamanhos
+                        ? `<select class="product-size-select" aria-label="Escolha o tamanho de ${p.nome}">
+                                <option value="" selected disabled>Escolha o tamanho</option>
+                                ${p.tamanhos.map((t) => `<option value="${t}">${t}</option>`).join("")}
+                           </select>`
+                        : "";
                     return `
                         <div class="product-card${esgotado ? " produto-esgotado" : ""}" data-id="${p.id}">
                             ${badgeDestaque}
@@ -506,6 +565,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                                 <p class="product-description">${p.descricao}</p>
                                 ${esgotado ? tagEsgotado : tagEncomenda}
                                 <p class="product-price">${formatarMoeda(p.preco)}</p>
+                                ${seletorTamanho}
                                 <button class="product-button"${esgotado ? " disabled" : ""}>${esgotado ? "Esgotado" : "Comprar"}</button>
                             </div>
                         </div>
@@ -515,16 +575,22 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     };
 
-    const adicionarAoCarrinho = (produtoId, productCard) => {
+    // Produtos com mais de um tamanho geram uma "chave" própria por tamanho no carrinho
+    // (produtoId + tamanho), pra dar pra ter o mesmo produto em tamanhos diferentes como
+    // itens separados. O controle de estoque continua somando as quantidades de TODOS os
+    // tamanhos do mesmo produto, já que o estoque é cadastrado por produto, não por tamanho.
+    const adicionarAoCarrinho = (produtoId, productCard, tamanho) => {
         const produto = produtos.find((p) => p.id === produtoId);
         if (!produto) return;
 
-        const itemNoCarrinho = carrinho.find((item) => item.id === produtoId);
-        const qtdAtual = itemNoCarrinho ? itemNoCarrinho.quantidade : 0;
+        const chave = tamanho ? `${produtoId}__${tamanho}` : String(produtoId);
+        const qtdAtualTotal = carrinho
+            .filter((item) => item.id === produtoId)
+            .reduce((acc, item) => acc + item.quantidade, 0);
         if (
             produto.estoque !== undefined &&
             produto.estoque !== null &&
-            qtdAtual + 1 > Number(produto.estoque)
+            qtdAtualTotal + 1 > Number(produto.estoque)
         ) {
             alert(
                 `Ops! Só temos ${produto.estoque} unidade(s) de "${produto.nome}" disponível(is) no momento.`,
@@ -533,21 +599,25 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         if (productCard) animacaoVoarParaCarrinho(productCard);
+        const itemNoCarrinho = carrinho.find((item) => item._chave === chave);
         if (itemNoCarrinho) itemNoCarrinho.quantidade++;
-        else carrinho.push({ ...produto, quantidade: 1 });
+        else carrinho.push({ ...produto, quantidade: 1, tamanhoSelecionado: tamanho || null, _chave: chave });
         atualizarCarrinho();
     };
 
-    const alterarQuantidade = (produtoId, acao) => {
-        const item = carrinho.find((i) => i.id === produtoId);
+    const alterarQuantidade = (chave, acao) => {
+        const item = carrinho.find((i) => i._chave === chave);
         if (!item) return;
         if (acao === "aumentar") {
-            const produto = produtos.find((p) => p.id === produtoId);
+            const produto = produtos.find((p) => p.id === item.id);
+            const qtdAtualTotal = carrinho
+                .filter((i) => i.id === item.id)
+                .reduce((acc, i) => acc + i.quantidade, 0);
             if (
                 produto &&
                 produto.estoque !== undefined &&
                 produto.estoque !== null &&
-                item.quantidade + 1 > Number(produto.estoque)
+                qtdAtualTotal + 1 > Number(produto.estoque)
             ) {
                 alert(
                     `Ops! Só temos ${produto.estoque} unidade(s) de "${produto.nome}" disponível(is) no momento.`,
@@ -558,7 +628,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         } else if (acao === "diminuir") {
             item.quantidade--;
             if (item.quantidade <= 0)
-                carrinho = carrinho.filter((i) => i.id !== produtoId);
+                carrinho = carrinho.filter((i) => i._chave !== chave);
         }
         atualizarCarrinho();
     };
@@ -570,10 +640,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             cartBody.innerHTML = carrinho
                 .map(
                     (item) =>
-                        `<div class="cart-item" data-id="${item.id}">
+                        `<div class="cart-item" data-key="${item._chave}">
                             <img src="${item.imagem}" alt="${item.nome}" class="cart-item-img">
                             <div class="cart-item-info">
-                                <h4 class="cart-item-name">${item.nome}</h4>
+                                <h4 class="cart-item-name">${item.nome}${item.tamanhoSelecionado ? ` <span class="cart-item-size">(Tam. ${item.tamanhoSelecionado})</span>` : ""}</h4>
                                 <p class="cart-item-price">${formatarMoeda(item.preco)}</p>
                                 <div class="cart-item-controls">
                                     <button class="quantity-btn" data-action="diminuir">-</button>
@@ -735,7 +805,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const numeroWhatsApp = configLoja.whatsapp;
         const itensPedido = carrinho
-            .map((item) => `  - ${item.quantidade}x ${item.nome}`)
+            .map((item) => `  - ${item.quantidade}x ${item.nome}${item.tamanhoSelecionado ? ` (Tam. ${item.tamanhoSelecionado})` : ""}`)
             .join("\n");
         const subtotal = carrinho.reduce(
             (acc, item) => acc + item.preco * item.quantidade,
@@ -828,10 +898,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         .addEventListener("click", (e) => {
             const productCard = e.target.closest(".product-card");
             if (!productCard) return;
+            if (e.target.closest(".product-size-select")) return; // deixa o <select> funcionar normalmente
             if (e.target.matches(".product-button")) {
+                const seletor = productCard.querySelector(".product-size-select");
+                if (seletor && !seletor.value) {
+                    alert("Escolha o tamanho antes de adicionar ao carrinho.");
+                    seletor.focus();
+                    return;
+                }
                 adicionarAoCarrinho(
                     Number.parseInt(productCard.dataset.id),
                     productCard,
+                    seletor ? seletor.value : null,
                 );
             } else {
                 // Clicar em qualquer outra parte do card (foto, nome, descrição)
@@ -842,11 +920,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     cartBody.addEventListener("click", (e) => {
         const cartItem = e.target.closest(".cart-item");
         if (cartItem) {
-            const produtoId = Number.parseInt(cartItem.dataset.id);
+            const chave = cartItem.dataset.key;
             if (e.target.matches(".quantity-btn"))
-                alterarQuantidade(produtoId, e.target.dataset.action);
+                alterarQuantidade(chave, e.target.dataset.action);
             if (e.target.matches(".remove-item-btn")) {
-                carrinho = carrinho.filter((i) => i.id !== produtoId);
+                carrinho = carrinho.filter((i) => i._chave !== chave);
                 atualizarCarrinho();
             }
         }

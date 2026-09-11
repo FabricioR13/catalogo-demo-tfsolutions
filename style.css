@@ -37,6 +37,7 @@ header{
 }
 .logo{display:flex;align-items:center;gap:.6rem;cursor:pointer;flex-shrink:0}
 .logo i{font-size:1.6rem;color:var(--secondary-color)}
+.logo-img{height:2rem;width:auto;max-width:160px;object-fit:contain}
 .logo h1{font-size:1.6rem;color:var(--secondary-color);font-weight:700;letter-spacing:.4px}
 
 .search-container{
@@ -74,11 +75,22 @@ header{
 }
 
 /* Categorias */
-.categories-container{background:var(--secondary-color);display:flex;overflow-x:auto}
-.categories-bar{
-  display:flex;justify-content:flex-start;align-items:center;padding:.5rem 1rem;gap:.5rem;width:100%;
-  max-width:1200px;margin:0 auto;
+.categories-container{background:var(--secondary-color)}
+.categories-inner{
+  display:flex;align-items:center;width:100%;max-width:1200px;margin:0 auto;
 }
+.categories-bar{
+  display:flex;justify-content:flex-start;align-items:center;padding:.5rem 1rem;gap:.5rem;
+  flex:1 1 auto;min-width:0;overflow-x:auto;
+}
+/* Guia de tamanhos: fica só aqui, ao lado das categorias — é padrão, não precisa
+   repetir o link em cada produto. */
+.categories-guia-link{
+  flex-shrink:0;display:flex;align-items:center;gap:.4rem;color:#fff;opacity:.85;
+  font-size:.85rem;font-weight:600;text-decoration:none;padding:.5rem 1.1rem;white-space:nowrap;
+  border-left:1px solid rgba(255,255,255,.15);transition:opacity .2s;
+}
+.categories-guia-link:hover{opacity:1}
 .category-btn{
   display:flex;gap:.5rem;align-items:center;border:1px solid rgba(255,255,255,.25);color:#fff;
   border-radius:999px;padding:.55rem 1rem;cursor:pointer;background:transparent;white-space:nowrap;font-size:.95rem;
@@ -92,12 +104,13 @@ header{
   box-shadow:0 6px 18px rgba(176,141,87,.3);
 }
 
-/* Hero */
+/* Hero — cor de fundo é definida pelo admin (Configurações), via --hero-bg-color */
+:root{--hero-bg-color:#0B1220}
 .hero-section{
   background:
     radial-gradient(900px 320px at -10% -20%, rgba(255,255,255,.18), transparent 60%),
     radial-gradient(900px 320px at 110% 120%, rgba(255,255,255,.12), transparent 60%),
-    linear-gradient(160deg, #0B1220 0%, #1F2937 70%);
+    var(--hero-bg-color);
   color:#fff;text-align:center;padding:3.2rem 1rem;position:relative;overflow:hidden;
   border-bottom:1px solid rgba(255,255,255,.06);
 }
@@ -108,6 +121,9 @@ header{
 }
 .hero-section h2{font-size:2.3rem;margin:.25rem 0 .35rem;font-weight:800;letter-spacing:.3px}
 .hero-section p{opacity:.92}
+/* Quando a cor de fundo escolhida é clara, troca texto/tag pra tons escuros (legibilidade) */
+.hero-section.hero-section--claro{color:var(--secondary-color)}
+.hero-section.hero-section--claro .hero-tag{background:rgba(0,0,0,.06);border-color:rgba(0,0,0,.15);color:inherit}
 
 /* Produtos */
 .products{width:100%;max-width:1200px;padding:1rem;margin:0 auto}
@@ -137,6 +153,13 @@ header{
 .product-tag.tag-encomenda{background:#FAF0DC;color:#8A5A00}
 .product-tag.tag-esgotado{background:#FBE4E4;color:#B3261E}
 .product-price{font-size:1.35rem;color:var(--primary-color);margin-bottom:1rem;font-weight:800}
+
+/* Seletor de tamanho: só aparece em produtos com mais de um tamanho cadastrado */
+.product-size-select{
+  width:100%;padding:.65rem .75rem;margin-bottom:.8rem;border:1px solid var(--border-color);border-radius:.6rem;
+  font-size:.92rem;font-family:inherit;color:var(--text-color);background:#fff;cursor:pointer;
+}
+.product-size-select:focus{border-color:var(--primary-color);box-shadow:0 0 0 3px rgba(176,141,87,.2);outline:none}
 
 .product-button{
   width:100%;background:var(--secondary-color);color:#fff;border:1px solid var(--secondary-color);
@@ -204,6 +227,7 @@ header{
 .cart-item-img{width:80px;height:80px;object-fit:cover;border-radius:.6rem;border:1px solid var(--border-color)}
 .cart-item-info{flex-grow:1}
 .cart-item-name{font-size:1rem;font-weight:700;margin-bottom:.25rem}
+.cart-item-size{font-size:.82rem;font-weight:600;color:#6b7280}
 .cart-item-price{font-size:.95rem;color:var(--primary-color);font-weight:800}
 .cart-item-controls{display:flex;align-items:center;gap:.5rem;margin-top:.5rem}
 .quantity-btn{background:#fff;border:1px solid var(--border-color);width:28px;height:28px;border-radius:50%;cursor:pointer;font-weight:700;transition:background .2s}
@@ -293,9 +317,6 @@ header{
 
 /* Footer */
 footer{background:var(--secondary-color);color:#fff;text-align:center;padding:2rem}
-.footer-guia{margin-top:.6rem;font-size:.85rem}
-.footer-guia a{color:#fff;opacity:.85;text-decoration:underline;transition:opacity .2s}
-.footer-guia a:hover{opacity:1}
 
 /* Modal genérico (guia de tamanhos e afins) */
 .info-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1050;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
@@ -345,8 +366,11 @@ footer{background:var(--secondary-color);color:#fff;text-align:center;padding:2r
 .detail-info h2{font-size:1.25rem;color:var(--secondary-color);margin-bottom:.4rem}
 .detail-details{font-size:.78rem;color:var(--primary-strong);font-weight:700;text-transform:uppercase;letter-spacing:.02em;margin-bottom:.5rem}
 .detail-descricao{font-size:.92rem;color:#6b7280;margin-bottom:.7rem;line-height:1.6}
-.detail-guia-link{display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;font-weight:700;color:var(--primary-strong);text-decoration:none;margin-bottom:.9rem}
-.detail-guia-link:hover{text-decoration:underline}
+.detail-size-select{
+  width:100%;padding:.65rem .75rem;margin-bottom:.9rem;border:1px solid var(--border-color);border-radius:.6rem;
+  font-size:.92rem;font-family:inherit;color:var(--text-color);background:#fff;cursor:pointer;
+}
+.detail-size-select:focus{border-color:var(--primary-color);box-shadow:0 0 0 3px rgba(176,141,87,.2);outline:none}
 .detail-price{font-size:1.4rem;font-weight:800;color:var(--primary-color);margin-bottom:1rem}
 
 /* Responsivo */

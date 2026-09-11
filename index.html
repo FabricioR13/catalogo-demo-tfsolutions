@@ -20,7 +20,8 @@
 <body>
     <header>
         <div class="logo">
-            <i class="fa-solid fa-gem" aria-hidden="true"></i>
+            <i class="fa-solid fa-gem" id="logo-icon" aria-hidden="true"></i>
+            <img class="logo-img" id="logo-img" src="" alt="" hidden>
             <h1>PG Semi Joias</h1>
         </div>
 
@@ -42,8 +43,11 @@
     </header>
 
     <div class="categories-container">
-        <!-- Botões gerados dinamicamente pelo script.js a partir da coleção "categorias" do Firestore -->
-        <nav class="categories-bar" aria-label="Categorias de produtos"></nav>
+        <div class="categories-inner">
+            <!-- Botões gerados dinamicamente pelo script.js a partir da coleção "categorias" do Firestore -->
+            <nav class="categories-bar" aria-label="Categorias de produtos"></nav>
+            <a href="#" id="guia-tamanho-link" class="categories-guia-link"><i class="fa-solid fa-ruler" aria-hidden="true"></i> Guia de tamanhos</a>
+        </div>
     </div>
 
     <section class="hero-section" id="inicio">
@@ -216,7 +220,6 @@
 
     <footer>
         <p>2026 - PG Semi Joias. Todos os direitos reservados</p>
-        <p class="footer-guia"><a href="#" id="footer-guia-link"><i class="fa-solid fa-ruler" aria-hidden="true"></i> Guia de tamanho de anel</a></p>
     </footer>
 
     <!-- Modal de detalhes do produto (abre ao clicar na foto do card) -->
@@ -234,8 +237,8 @@
             <h2 id="detail-nome"></h2>
             <p class="detail-details" id="detail-details" hidden></p>
             <p class="detail-descricao" id="detail-descricao"></p>
-            <a href="#" class="detail-guia-link" id="detail-guia-link" hidden><i class="fa-solid fa-ruler" aria-hidden="true"></i> Guia de tamanhos</a>
             <p class="product-tag" id="detail-tag" hidden></p>
+            <select class="detail-size-select" id="detail-size-select" aria-label="Escolha o tamanho" hidden></select>
             <p class="detail-price" id="detail-price"></p>
             <button class="product-button" id="detail-comprar-btn">Comprar</button>
         </div>

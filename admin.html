@@ -423,6 +423,10 @@
           <input type="text" id="config-hero-subtitulo" placeholder="Ex: Joias selecionadas com carinho para todos os momentos">
         </div>
         <div class="form-group full">
+          <label>Cor de fundo da faixa de destaque <small style="color:var(--muted)">(onde fica o texto "Coleção Exclusiva" — a cor do texto se ajusta automaticamente para continuar legível)</small></label>
+          <input type="color" id="config-hero-cor-fundo" value="#0B1220">
+        </div>
+        <div class="form-group full">
           <label>Modalidades disponíveis agora</label>
           <div style="display:flex;gap:14px;flex-wrap:wrap">
             <label class="toggle-row"><input type="checkbox" id="config-entrega-disponivel" checked> Entrega (Moto)</label>
@@ -445,6 +449,39 @@
         <div class="form-group"><label>Horário inicial da retirada</label><input type="time" id="config-hora-inicio"></div>
         <div class="form-group"><label>Horário final da retirada</label><input type="time" id="config-hora-fim"></div>
         <div class="form-group"><label>Intervalo entre horários (minutos)</label><input type="number" id="config-intervalo" min="15" step="15" placeholder="60"></div>
+
+        <div class="form-group full">
+          <label>Logo da loja <small style="color:var(--muted)">(aparece no topo do site, no lugar do ícone padrão de diamante — recomendado: imagem quadrada ou com fundo transparente em PNG)</small></label>
+          <div class="img-tabs">
+            <button type="button" id="config-tab-logo-url" class="btn btn-primary btn-sm" onclick="alternarAbaImagemLogo('url')">
+              <i class="fa-solid fa-link"></i> Colar URL
+            </button>
+            <button type="button" id="config-tab-logo-upload" class="btn btn-ghost btn-sm" onclick="alternarAbaImagemLogo('upload')">
+              <i class="fa-solid fa-camera"></i> Upload / Câmera
+            </button>
+          </div>
+          <div id="config-logo-url-area">
+            <input type="text" id="config-logo-imagem" placeholder="https://... ou ./assets/logo.png">
+          </div>
+          <div id="config-logo-upload-area" style="display:none">
+            <input type="file" id="config-logo-imagem-file" accept="image/*" style="display:none">
+            <div class="upload-btn-area" onclick="document.getElementById('config-logo-imagem-file').click()">
+              <i class="fa-solid fa-cloud-arrow-up" style="font-size:1.4rem;margin-bottom:6px;display:block"></i>
+              Clique para selecionar uma imagem<br>
+              <span style="font-size:.78rem">ou tirar foto pela câmera do celular</span>
+            </div>
+            <div class="upload-preview" id="config-logo-upload-preview">
+              <img id="config-logo-upload-preview-img" src="" alt="preview">
+              <p id="config-logo-upload-filename"></p>
+            </div>
+          </div>
+          <div style="margin-top:10px">
+            <p style="font-size:.75rem;color:var(--muted);margin-bottom:6px">Logo atual:</p>
+            <img id="config-logo-preview-atual" src="" alt="logo atual" style="max-width:160px;max-height:80px;object-fit:contain;border-radius:8px;border:1px solid var(--border);display:none;background:#fff;padding:6px">
+            <br>
+            <button type="button" class="btn btn-ghost btn-sm" id="config-logo-remover" style="margin-top:8px;display:none" onclick="removerLogo()"><i class="fa-solid fa-trash"></i> Remover logo (voltar ao ícone padrão)</button>
+          </div>
+        </div>
 
         <div class="form-group full">
           <label>Banner do topo do site <small style="color:var(--muted)">(recomendado: ~1600×500px, formato bem largo — essa imagem não é recortada automaticamente, então quanto mais próxima dessa proporção, menos ela fica cortada ou com espaço sobrando em telas diferentes)</small></label>
@@ -561,7 +598,7 @@
       <div class="form-group"><label>Preço (R$) *</label><input type="number" id="form-preco" placeholder="0.00" step="0.01" min="0"></div>
       <div class="form-group"><label>Material</label><input type="text" id="form-material" placeholder="Ex: Prata 925, Folheado a ouro"></div>
       <div class="form-group"><label>Pedra / detalhe</label><input type="text" id="form-pedra" placeholder="Ex: Zircônia, Pérola (opcional)"></div>
-      <div class="form-group"><label>Tamanho / aro</label><input type="text" id="form-tamanho" placeholder="Ex: Aro 18 (opcional)"></div>
+      <div class="form-group full"><label>Tamanhos disponíveis <small style="color:var(--muted)">(opcional — se houver mais de um tamanho, separe por vírgula. Ex: 16, 18, 20. O cliente poderá escolher o tamanho na loja)</small></label><input type="text" id="form-tamanho" placeholder="Ex: Aro 18 ou 16, 18, 20"></div>
       <div class="form-group">
         <label>Disponibilidade</label>
         <select id="form-disponibilidade" onchange="alternarPrazoEncomenda()">
@@ -1014,7 +1051,7 @@ document.getElementById("galeria-file").addEventListener("change", (e) => {
 // espaço demais no banco (cada produto no Firestore tem limite de 1MB no total).
 // Usada como alternativa quando o recorte manual (Cropper.js) não está disponível,
 // e para a galeria de fotos extras (com qualidade um pouco menor pra economizar espaço).
-async function fazerUploadImagem(file, maxDim, quadrado, qualidade) {
+async function fazerUploadImagem(file, maxDim, quadrado, qualidade, formato) {
   const MAX_DIM = maxDim || 900;
   const QUALIDADE = qualidade || 0.75;
   const dataUrl = await new Promise((resolve, reject) => {
@@ -1048,7 +1085,46 @@ async function fazerUploadImagem(file, maxDim, quadrado, qualidade) {
   canvas.width  = width;
   canvas.height = height;
   canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, width, height);
+  if (formato === "png") return canvas.toDataURL("image/png");
   return canvas.toDataURL("image/jpeg", QUALIDADE);
+}
+
+// ── UPLOAD DO LOGO (CONFIGURAÇÕES) ───────────────────────────────────────
+let _logoArquivoSelecionado = null;
+
+function alternarAbaImagemLogo(aba) {
+  document.getElementById("config-logo-url-area").style.display    = aba === "url"    ? "block" : "none";
+  document.getElementById("config-logo-upload-area").style.display = aba === "upload" ? "block" : "none";
+  document.getElementById("config-tab-logo-url").className    = "btn btn-sm " + (aba === "url"    ? "btn-primary" : "btn-ghost");
+  document.getElementById("config-tab-logo-upload").className = "btn btn-sm " + (aba === "upload" ? "btn-primary" : "btn-ghost");
+  if (aba === "url") _logoArquivoSelecionado = null;
+}
+
+document.getElementById("config-logo-imagem-file").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  _logoArquivoSelecionado = file;
+  document.getElementById("config-logo-upload-filename").textContent = file.name;
+  document.getElementById("config-logo-upload-preview").style.display = "block";
+  const reader = new FileReader();
+  reader.onload = (ev) => { document.getElementById("config-logo-upload-preview-img").src = ev.target.result; };
+  reader.readAsDataURL(file);
+});
+
+function resetarUploadLogo() {
+  _logoArquivoSelecionado = null;
+  alternarAbaImagemLogo("url");
+  document.getElementById("config-logo-upload-preview").style.display = "none";
+  document.getElementById("config-logo-imagem-file").value             = "";
+  document.getElementById("config-logo-upload-preview-img").src        = "";
+  document.getElementById("config-logo-upload-filename").textContent   = "";
+}
+
+function removerLogo() {
+  document.getElementById("config-logo-imagem").value = "";
+  document.getElementById("config-logo-preview-atual").style.display = "none";
+  document.getElementById("config-logo-remover").style.display = "none";
+  resetarUploadLogo();
 }
 
 // ── UPLOAD DO BANNER (CONFIGURAÇÕES) ─────────────────────────────────────
@@ -1146,7 +1222,7 @@ function abrirModalEditar(docId) {
   document.getElementById("form-preco").value        = p.preco || "";
   document.getElementById("form-material").value     = p.material || "";
   document.getElementById("form-pedra").value        = p.pedra || "";
-  document.getElementById("form-tamanho").value      = p.tamanho || "";
+  document.getElementById("form-tamanho").value      = (Array.isArray(p.tamanhos) && p.tamanhos.length) ? p.tamanhos.join(", ") : (p.tamanho || "");
   document.getElementById("form-disponibilidade").value = p.disponibilidade || "pronta";
   document.getElementById("form-prazo").value        = p.prazoDias || "";
   alternarPrazoEncomenda();
@@ -1169,7 +1245,9 @@ async function salvarProduto() {
   const preco     = parseFloat(document.getElementById("form-preco").value);
   const material  = document.getElementById("form-material").value.trim();
   const pedra     = document.getElementById("form-pedra").value.trim();
-  const tamanho   = document.getElementById("form-tamanho").value.trim();
+  const tamanhoRaw = document.getElementById("form-tamanho").value.trim();
+  const tamanhos  = tamanhoRaw ? tamanhoRaw.split(",").map(t => t.trim()).filter(Boolean) : [];
+  const tamanho   = tamanhos.join(", ");
   const disponibilidade = document.getElementById("form-disponibilidade").value;
   const prazoDias = disponibilidade === "encomenda"
     ? (parseInt(document.getElementById("form-prazo").value, 10) || null)
@@ -1195,7 +1273,7 @@ async function salvarProduto() {
     }
   }
 
-  const dados = { nome, categoria, preco, material, pedra, tamanho, disponibilidade, prazoDias, estoque, imagem, galeria: _galeriaAtual, descricao, ativo, destaque };
+  const dados = { nome, categoria, preco, material, pedra, tamanho, tamanhos, disponibilidade, prazoDias, estoque, imagem, galeria: _galeriaAtual, descricao, ativo, destaque };
   try {
     if (docId) {
       await db.collection("produtos").doc(docId).update(dados);
@@ -2048,6 +2126,8 @@ const CONFIG_PADRAO = {
   heroTag: "Coleção Exclusiva",
   heroTitulo: "Peças feitas para brilhar",
   heroSubtitulo: "Joias selecionadas com carinho para todos os momentos",
+  heroCorFundo: "#0B1220",
+  logoUrl: "",
   entregaDisponivel: true,
   retiradaDisponivel: true,
   sobreNome: "",
@@ -2065,6 +2145,7 @@ async function carregarConfiguracoes() {
     document.getElementById("config-hero-tag").value       = cfg.heroTag || "";
     document.getElementById("config-hero-titulo").value    = cfg.heroTitulo || "";
     document.getElementById("config-hero-subtitulo").value = cfg.heroSubtitulo || "";
+    document.getElementById("config-hero-cor-fundo").value = cfg.heroCorFundo || "#0B1220";
     document.getElementById("topbar-brand-nome").innerHTML = `<i class="fa-solid fa-gem"></i> ${cfg.nomeLoja} Admin`;
     _nomeLojaAtual = cfg.nomeLoja || "Loja";
     document.title = `Admin – ${cfg.nomeLoja}`;
@@ -2078,6 +2159,11 @@ async function carregarConfiguracoes() {
     const previewAtual = document.getElementById("config-banner-preview-atual");
     if (cfg.bannerUrl) { previewAtual.src = cfg.bannerUrl; previewAtual.style.display = "block"; }
     else { previewAtual.style.display = "none"; }
+    document.getElementById("config-logo-imagem").value = cfg.logoUrl || "";
+    const logoPreviewAtual = document.getElementById("config-logo-preview-atual");
+    const logoRemoverBtn = document.getElementById("config-logo-remover");
+    if (cfg.logoUrl) { logoPreviewAtual.src = cfg.logoUrl; logoPreviewAtual.style.display = "block"; logoRemoverBtn.style.display = "inline-flex"; }
+    else { logoPreviewAtual.style.display = "none"; logoRemoverBtn.style.display = "none"; }
     document.getElementById("config-cor-primaria").value   = cfg.corPrimaria;
     document.getElementById("config-cor-secundaria").value = cfg.corSecundaria;
     document.getElementById("config-cor-destaque").value   = cfg.corDestaque;
@@ -2092,6 +2178,7 @@ async function carregarConfiguracoes() {
     else { sobrePreviewAtual.style.display = "none"; }
     resetarUploadBanner();
     resetarUploadSobre();
+    resetarUploadLogo();
   } catch(e) { toast("Erro ao carregar configurações: " + e.message, "err"); }
 }
 
@@ -2120,6 +2207,7 @@ async function salvarConfiguracoes() {
   const heroTag       = document.getElementById("config-hero-tag").value.trim();
   const heroTitulo    = document.getElementById("config-hero-titulo").value.trim();
   const heroSubtitulo = document.getElementById("config-hero-subtitulo").value.trim();
+  const heroCorFundo  = document.getElementById("config-hero-cor-fundo").value;
   const horaInicio = document.getElementById("config-hora-inicio").value;
   const horaFim    = document.getElementById("config-hora-fim").value;
   const intervalo  = parseInt(document.getElementById("config-intervalo").value, 10) || 60;
@@ -2152,6 +2240,18 @@ async function salvarConfiguracoes() {
     }
   }
 
+  // Resolve logo: upload tem prioridade sobre URL. Salvo em PNG (sem cortar em quadrado)
+  // para preservar transparência de fundo, caso a imagem enviada já tenha uma.
+  let logoUrl = document.getElementById("config-logo-imagem").value.trim();
+  if (_logoArquivoSelecionado) {
+    try {
+      logoUrl = await fazerUploadImagem(_logoArquivoSelecionado, 320, false, 0.9, "png");
+    } catch(e) {
+      toast("Erro ao processar o logo: " + e.message, "err");
+      return;
+    }
+  }
+
   // Resolve foto "sobre": recorte manual (já pronto) > upload com recorte automático > URL
   let sobreFoto = document.getElementById("config-sobre-foto").value.trim();
   if (_sobreImagemDataUrl) {
@@ -2172,7 +2272,8 @@ async function salvarConfiguracoes() {
       retiradaHoraFim: horaFim,
       retiradaIntervalo: intervalo,
       bannerUrl, corPrimaria, corSecundaria, corDestaque,
-      heroTag, heroTitulo, heroSubtitulo,
+      heroTag, heroTitulo, heroSubtitulo, heroCorFundo,
+      logoUrl,
       entregaDisponivel, retiradaDisponivel,
       sobreNome, sobreTexto, sobreFoto, sobreLink
     });
