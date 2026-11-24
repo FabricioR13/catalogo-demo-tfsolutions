@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<<<<<<< Updated upstream
   <title>Admin – PG Semi Joias</title>
+=======
+  <title>TF Solutions — Painel Demonstrativo</title>
+>>>>>>> Stashed changes
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <!-- Cropper.js: ferramenta de recorte manual de foto (usada só no admin). Se não
        carregar por algum motivo (sem internet, CDN bloqueado), o sistema cai
@@ -208,7 +212,11 @@
 <div id="login-screen">
   <div style="text-align:center">
     <img src="assets/tf-solutions-logo.jpg" alt="TF Solutions" style="width:150px;max-width:60vw;height:auto;border-radius:12px;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,.4)">
+<<<<<<< Updated upstream
     <h1>PG Semi Joias Admin</h1>
+=======
+    <h1>TF Solutions — Painel Demonstrativo</h1>
+>>>>>>> Stashed changes
     <p style="margin-top:6px">Acesso restrito</p>
   </div>
   <div class="login-box">
@@ -224,6 +232,12 @@
     <button class="btn btn-primary" onclick="fazerLogin()">
       <i class="fa-solid fa-right-to-bracket"></i> Entrar
     </button>
+<<<<<<< Updated upstream
+=======
+    <p style="margin-top:14px;font-size:.75rem;color:var(--muted);text-align:center">
+      Ambiente de demonstração — digite qualquer e-mail e senha para entrar.
+    </p>
+>>>>>>> Stashed changes
   </div>
 </div>
 
@@ -231,6 +245,13 @@
   <div class="topbar">
     <div class="topbar-brand" id="topbar-brand-nome">Admin</div>
     <div class="topbar-right">
+<<<<<<< Updated upstream
+=======
+      <span style="font-size:.72rem;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:3px 10px" title="Nenhuma alteração feita aqui é salva de verdade — recarregar a página reinicia tudo.">
+        <i class="fa-solid fa-flask" aria-hidden="true"></i> Demonstração
+      </span>
+      <select id="topbar-nicho-select" style="font-size:.8rem;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 8px" title="Trocar o nicho de exemplo"></select>
+>>>>>>> Stashed changes
       <span style="font-size:.8rem;color:var(--muted)" id="topbar-count"></span>
       <button class="logout-btn" onclick="fazerLogout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair</button>
     </div>
@@ -395,6 +416,16 @@
           <div class="chart-tooltip" id="relatorio-grafico-pagamento-tooltip" hidden></div>
         </div>
       </div>
+<<<<<<< Updated upstream
+=======
+      <div class="chart-card">
+        <h3><i class="fa-solid fa-clock"></i> Vendas por horário do dia</h3>
+        <div class="chart-wrap" id="relatorio-grafico-horario-wrap">
+          <svg id="relatorio-grafico-horario" viewBox="0 0 800 180" role="img" aria-label="Gráfico de quantidade de vendas por horário do dia"></svg>
+          <div class="chart-tooltip" id="relatorio-grafico-horario-tooltip" hidden></div>
+        </div>
+      </div>
+>>>>>>> Stashed changes
       <div class="table-wrap">
         <table>
           <thead><tr><th>Data</th><th>Hora</th><th>Cliente</th><th>Itens</th><th>Pagamento</th><th>Total</th><th>Ações</th></tr></thead>
@@ -407,7 +438,11 @@
       <div class="form-grid" style="max-width:640px">
         <div class="form-group full">
           <label>Nome da loja</label>
+<<<<<<< Updated upstream
           <input type="text" id="config-nome-loja" placeholder="Ex: Joias da Ana">
+=======
+          <input type="text" id="config-nome-loja" placeholder="Ex: Loja da Ana">
+>>>>>>> Stashed changes
         </div>
         <div class="form-group full">
           <label>WhatsApp para receber pedidos <small style="color:var(--muted)">(DDI + DDD + número, só números, ex: 5581999999999)</small></label>
@@ -419,7 +454,11 @@
         </div>
         <div class="form-group full">
           <label>Título do banner</label>
+<<<<<<< Updated upstream
           <input type="text" id="config-hero-titulo" placeholder="Ex: Peças feitas para brilhar">
+=======
+          <input type="text" id="config-hero-titulo" placeholder="Ex: Sua loja online, pronta para vender">
+>>>>>>> Stashed changes
         </div>
         <div class="form-group full">
           <label>Subtítulo do banner</label>
@@ -443,6 +482,15 @@
           <small style="color:var(--muted);font-size:.75rem;display:block;margin-top:4px">Desmarque temporariamente a que não estiver disponível (ex: motoboy indisponível hoje). Pelo menos uma precisa ficar marcada — some da tela de compra quando desmarcada.</small>
         </div>
         <div class="form-group full">
+<<<<<<< Updated upstream
+=======
+          <label>Bairros e taxa de entrega <small style="color:var(--muted)">(o cliente escolhe o bairro na vitrine e vê a taxa na hora — taxa 0 aparece como "Grátis")</small></label>
+          <div id="config-bairros-lista" style="display:flex;flex-direction:column;gap:8px;margin-top:6px"></div>
+          <button type="button" class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="adicionarLinhaBairro()"><i class="fa-solid fa-plus"></i> Adicionar bairro</button>
+          <label class="toggle-row" style="margin-top:10px"><input type="checkbox" id="config-aceitar-outros-bairros" checked> Aceitar pedidos de bairros fora da lista (taxa combinada pelo WhatsApp)</label>
+        </div>
+        <div class="form-group full">
+>>>>>>> Stashed changes
           <label>Dias disponíveis para retirada</label>
           <div style="display:flex;gap:14px;flex-wrap:wrap">
             <label class="toggle-row"><input type="checkbox" id="config-dia-0"> Dom</label>
@@ -552,11 +600,19 @@
         </div>
         <div class="form-group full">
           <label>Nome</label>
+<<<<<<< Updated upstream
           <input type="text" id="config-sobre-nome" placeholder="Ex: Priscila">
         </div>
         <div class="form-group full">
           <label>Texto sobre ela / a loja</label>
           <textarea id="config-sobre-texto" placeholder="Conte um pouco da história, o que inspira o trabalho, há quanto tempo faz joias..." style="min-height:100px"></textarea>
+=======
+          <input type="text" id="config-sobre-nome" placeholder="Ex: Ana">
+        </div>
+        <div class="form-group full">
+          <label>Texto sobre ela / a loja</label>
+          <textarea id="config-sobre-texto" placeholder="Conte um pouco da história, o que inspira o trabalho, há quanto tempo está no negócio..." style="min-height:100px"></textarea>
+>>>>>>> Stashed changes
         </div>
         <div class="form-group full">
           <label>Instagram <small style="color:var(--muted)">(opcional — aparece como um botão abaixo do texto, junto com o botão de WhatsApp que já é gerado automaticamente com o número configurado acima)</small></label>
@@ -573,7 +629,11 @@
             </button>
           </div>
           <div id="config-sobre-url-area">
+<<<<<<< Updated upstream
             <input type="text" id="config-sobre-foto" placeholder="https://... ou ./assets/priscila.jpg">
+=======
+            <input type="text" id="config-sobre-foto" placeholder="https://... ou ./assets/foto-dona.jpg">
+>>>>>>> Stashed changes
           </div>
           <div id="config-sobre-upload-area" style="display:none">
             <input type="file" id="config-sobre-foto-file" accept="image/*" style="display:none">
@@ -617,7 +677,15 @@
       <div class="form-group"><label>Preço (R$) *</label><input type="number" id="form-preco" placeholder="0.00" step="0.01" min="0"></div>
       <div class="form-group"><label>Material</label><input type="text" id="form-material" placeholder="Ex: Prata 925, Folheado a ouro"></div>
       <div class="form-group"><label>Pedra / detalhe</label><input type="text" id="form-pedra" placeholder="Ex: Zircônia, Pérola (opcional)"></div>
+<<<<<<< Updated upstream
       <div class="form-group full"><label>Tamanhos disponíveis <small style="color:var(--muted)">(opcional — se houver mais de um tamanho, separe por vírgula. Ex: 16, 18, 20. O cliente poderá escolher o tamanho na loja)</small></label><input type="text" id="form-tamanho" placeholder="Ex: Aro 18 ou 16, 18, 20"></div>
+=======
+      <div class="form-group full"><label>Tamanhos disponíveis <small style="color:var(--muted)">(opcional — se houver mais de um tamanho, separe por vírgula. Ex: 16, 18, 20. O cliente poderá escolher o tamanho na loja)</small></label><input type="text" id="form-tamanho" placeholder="Ex: Aro 18 ou 16, 18, 20" oninput="sincronizarEstoquePorTamanho()"></div>
+      <div class="form-group full" id="estoque-tamanho-area" style="display:none">
+        <label>Estoque por tamanho <small style="color:var(--muted)">(opcional — controle o estoque de cada tamanho separadamente, ex: "De P só temos 2 hoje". Deixe em branco o(s) que não quiser controlar — nesse caso vale o "Estoque (quantidade)" acima para esse tamanho)</small></label>
+        <div id="estoque-tamanho-lista" style="display:flex;flex-direction:column;gap:6px;margin-top:6px"></div>
+      </div>
+>>>>>>> Stashed changes
       <div class="form-group">
         <label>Disponibilidade</label>
         <select id="form-disponibilidade" onchange="alternarPrazoEncomenda()">
@@ -634,6 +702,20 @@
         <input type="number" id="form-estoque" placeholder="Ex: 3" min="0" step="1">
       </div>
 
+<<<<<<< Updated upstream
+=======
+      <!-- COMBO: agrupa vários itens (com tamanho opcional por item) num produto só -->
+      <div class="form-group full">
+        <label class="toggle-row"><input type="checkbox" id="form-eh-combo" onchange="alternarComboForm()"> Este produto é um combo (junta vários itens em um só)</label>
+      </div>
+      <div class="form-group full" id="combo-area" style="display:none">
+        <label>Itens do combo <small style="color:var(--muted)">(o que compõe o combo — a vitrine e o pedido do WhatsApp mostram essa lista)</small></label>
+        <div id="combo-itens-lista" style="display:flex;flex-direction:column;gap:8px;margin-top:6px"></div>
+        <button type="button" class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="adicionarLinhaComboItem()"><i class="fa-solid fa-plus"></i> Adicionar item</button>
+        <button type="button" class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="gerarNomeCombo()"><i class="fa-solid fa-wand-magic-sparkles"></i> Gerar nome automaticamente</button>
+      </div>
+
+>>>>>>> Stashed changes
       <!-- CAMPO DE IMAGEM COM UPLOAD -->
       <div class="form-group full">
         <label>Imagem do produto <small style="color:var(--muted)">(ideal: foto quadrada, ~1000x1000px — ao fazer upload você pode ajustar manualmente a área do recorte, ou usar o recorte automático central)</small></label>
@@ -779,6 +861,7 @@
 
 <div id="toast"></div>
 
+<<<<<<< Updated upstream
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -801,11 +884,155 @@ const auth = firebase.auth();
 auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
 
 // ── LOGIN ──────────────────────────────────────────────────────────────────
+=======
+<script src="nichos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js" onerror="console.warn('Cropper.js não carregou — o recorte manual fica indisponível e o sistema usa o recorte automático central como alternativa.')"></script>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// PAINEL ADMIN — MODO DEMONSTRAÇÃO (SEM BANCO DE DADOS DE VERDADE)
+// ─────────────────────────────────────────────────────────────────────────────
+// Este admin não se conecta a nenhum Firebase. Em vez disso, ele simula um banco
+// de dados inteiro na memória do navegador, pré-carregado com os produtos do
+// nicho escolhido (o mesmo arquivo nichos.js usado pela vitrine). Toda a lógica
+// de produtos/categorias/cupons/PDV/relatório abaixo continua chamando db.collection(...)
+// exatamente como chamaria contra o Firestore de verdade — só o que está por trás
+// da variável `db` é diferente. Isso permite que qualquer cliente mexa à vontade
+// no painel (editar produto, lançar venda no PDV, mudar configurações) sem risco
+// nenhum: nada é gravado de fato, e um simples F5 devolve tudo ao ponto de partida.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const params = new URLSearchParams(window.location.search);
+const nichoParam = params.get("nicho");
+const NICHO_ATUAL = (nichoParam && NICHOS[nichoParam]) ? nichoParam : NICHOS_ORDEM[0];
+const nichoData = NICHOS[NICHO_ATUAL];
+
+const CONFIG_PADRAO = {
+  nomeLoja: "Loja Demonstrativa",
+  whatsapp: TF_WHATSAPP_DEMO,
+  retiradaDias: [0,1,2,3,4,5,6],
+  retiradaHoraInicio: "08:00",
+  retiradaHoraFim: "18:00",
+  retiradaIntervalo: 60,
+  retiradaPausaInicio: "",
+  retiradaPausaFim: "",
+  bannerUrl: "",
+  corPrimaria: "#B08D57",
+  corSecundaria: "#1C1B1F",
+  corDestaque: "#D4AF37",
+  heroTag: "Catálogo demonstrativo",
+  heroTitulo: "Sua loja online, pronta para vender",
+  heroSubtitulo: "Escolha os produtos e finalize o pedido pelo WhatsApp",
+  heroCorFundo: "#0B1220",
+  heroCorFundoFim: "",
+  logoUrl: "",
+  entregaDisponivel: true,
+  retiradaDisponivel: true,
+  taxasEntrega: [],
+  aceitarOutrosBairros: true,
+  sobreNome: "",
+  sobreTexto: "",
+  sobreFoto: "",
+  sobreLink: ""
+};
+
+function criarTimestampAgora() {
+  const agora = new Date();
+  return { __mockTimestamp: true, toDate: () => agora, valueOf: () => agora.getTime() };
+}
+function _valorComparavel(v) {
+  if (v && typeof v.toDate === "function") return v.toDate().getTime();
+  if (v instanceof Date) return v.getTime();
+  return v;
+}
+function _autoId() {
+  return "auto_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+}
+
+function criarBancoSimulado() {
+  const colecoes = { produtos: new Map(), categorias: new Map(), cupons: new Map(), vendas: new Map(), configuracoes: new Map() };
+
+  (nichoData.produtos || []).forEach(p => colecoes.produtos.set(String(p.id), { ...p }));
+  (nichoData.categorias || []).filter(c => c.id !== "all").forEach(c => colecoes.categorias.set(c.id, { ...c }));
+  (nichoData.cupons || []).forEach((c, i) => colecoes.cupons.set(String(i), { ...c }));
+  colecoes.configuracoes.set("geral", { ...CONFIG_PADRAO, ...(nichoData.config || {}) });
+
+  function docRef(colecaoNome, id) {
+    return {
+      id,
+      collectionName: colecaoNome,
+      async get() {
+        const dados = colecoes[colecaoNome].get(id);
+        return { exists: dados !== undefined, id, data: () => (dados ? { ...dados } : undefined) };
+      },
+      async set(dados) { colecoes[colecaoNome].set(id, { ...dados }); },
+      async update(dados) { colecoes[colecaoNome].set(id, { ...(colecoes[colecaoNome].get(id) || {}), ...dados }); },
+      async delete() { colecoes[colecaoNome].delete(id); },
+    };
+  }
+
+  function query(colecaoNome, filtros, ordem) {
+    return {
+      where(campo, op, valor) { return query(colecaoNome, [...filtros, { campo, op, valor }], ordem); },
+      orderBy(campo, direcao = "asc") { return query(colecaoNome, filtros, { campo, direcao }); },
+      async get() {
+        let itens = [...colecoes[colecaoNome].entries()].map(([id, dados]) => ({ id, dados }));
+        filtros.forEach(f => {
+          itens = itens.filter(({ dados }) => {
+            const a = _valorComparavel(dados[f.campo]), b = _valorComparavel(f.valor);
+            switch (f.op) {
+              case ">=": return a >= b;
+              case "<=": return a <= b;
+              case ">": return a > b;
+              case "<": return a < b;
+              case "==": return a === b;
+              default: return true;
+            }
+          });
+        });
+        if (ordem) {
+          itens.sort((x, y) => {
+            const a = _valorComparavel(x.dados[ordem.campo]), b = _valorComparavel(y.dados[ordem.campo]);
+            const cmp = a < b ? -1 : a > b ? 1 : 0;
+            return ordem.direcao === "desc" ? -cmp : cmp;
+          });
+        }
+        return { docs: itens.map(({ id, dados }) => ({ id, data: () => ({ ...dados }) })) };
+      },
+    };
+  }
+
+  return {
+    collection(nome) {
+      return {
+        doc(id) { return docRef(nome, id !== undefined ? String(id) : _autoId()); },
+        async add(dados) { const id = _autoId(); colecoes[nome].set(id, { ...dados }); return { id }; },
+        where(campo, op, valor) { return query(nome, [{ campo, op, valor }], null); },
+        orderBy(campo, direcao = "asc") { return query(nome, [], { campo, direcao }); },
+        async get() { return query(nome, [], null).get(); },
+      };
+    },
+    async runTransaction(fn) {
+      const tx = {
+        async get(ref) { return ref.get(); },
+        set(ref, dados) { colecoes[ref.collectionName].set(ref.id, { ...dados }); },
+        update(ref, dados) { colecoes[ref.collectionName].set(ref.id, { ...(colecoes[ref.collectionName].get(ref.id) || {}), ...dados }); },
+      };
+      return fn(tx);
+    },
+  };
+}
+
+let db = criarBancoSimulado();
+
+// ── LOGIN (simulado: qualquer e-mail/senha preenchidos entram) ─────────────
+>>>>>>> Stashed changes
 function fazerLogin() {
   const email = document.getElementById("email-input").value.trim();
   const senha = document.getElementById("senha-input").value;
   const err   = document.getElementById("login-error");
   err.style.display = "none";
+<<<<<<< Updated upstream
   auth.signInWithEmailAndPassword(email, senha).catch(() => {
     err.style.display = "block";
   });
@@ -823,6 +1050,40 @@ auth.onAuthStateChanged(user => {
     document.getElementById("app").style.display = "none";
   }
 });
+=======
+  if (!email || !senha) { err.textContent = "Preencha e-mail e senha (qualquer valor funciona nesta demonstração)."; err.style.display = "block"; return; }
+  document.getElementById("login-screen").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  popularSeletorNicho();
+  inicializar();
+}
+function fazerLogout() {
+  // Reinicia o "banco" do zero, pra próxima pessoa que abrir a aba começar limpo.
+  db = criarBancoSimulado();
+  document.getElementById("login-screen").style.display = "flex";
+  document.getElementById("app").style.display = "none";
+  document.getElementById("email-input").value = "";
+  document.getElementById("senha-input").value = "";
+}
+document.getElementById("senha-input").addEventListener("keydown", e => { if (e.key === "Enter") fazerLogin(); });
+document.getElementById("email-input").addEventListener("keydown", e => { if (e.key === "Enter") fazerLogin(); });
+
+function popularSeletorNicho() {
+  const sel = document.getElementById("topbar-nicho-select");
+  if (!sel || sel.options.length) return;
+  sel.innerHTML = NICHOS_ORDEM.map(chave =>
+    `<option value="${chave}" ${chave === NICHO_ATUAL ? "selected" : ""}>${NICHOS[chave].meta.label}</option>`
+  ).join("");
+  sel.addEventListener("change", () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("nicho", sel.value);
+    window.location.href = url.toString();
+  });
+}
+
+document.getElementById("login-screen").style.display = "flex";
+document.getElementById("app").style.display = "none";
+>>>>>>> Stashed changes
 
 // ── ESTADO ────────────────────────────────────────────────────────────────
 let todosProdutos   = [];
@@ -898,12 +1159,20 @@ function mostrarTabela(lista) {
       <td>${p.imagem ? `<img class="prod-img" src="${p.imagem}" alt="${p.nome}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ""}
           <div class="prod-img-placeholder" ${p.imagem ? "style='display:none'" : ""}><i class="fa-solid fa-image"></i></div></td>
       <td><span style="font-weight:700;color:var(--gold);font-size:.82rem">${p.codigo || ('#' + (p.id || p.docId))}</span></td>
+<<<<<<< Updated upstream
       <td style="max-width:220px"><strong>${p.nome}</strong>${[p.material,p.pedra,p.tamanho].filter(Boolean).length ? `<br><span style="color:var(--gold);font-size:.74rem;font-weight:600">${[p.material,p.pedra,p.tamanho].filter(Boolean).join(' · ')}</span>` : ''}${p.descricao ? `<br><span style="color:var(--muted);font-size:.76rem">${p.descricao.substring(0,60)}${p.descricao.length>60?'…':''}</span>` : ''}</td>
+=======
+      <td style="max-width:220px">${p.ehCombo ? '<span class="badge" style="background:#2a2205;color:var(--blue)"><i class="fa-solid fa-layer-group"></i> Combo</span><br>' : ''}<strong>${p.nome}</strong>${[p.material,p.pedra,p.tamanho].filter(Boolean).length ? `<br><span style="color:var(--gold);font-size:.74rem;font-weight:600">${[p.material,p.pedra,p.tamanho].filter(Boolean).join(' · ')}</span>` : ''}${p.descricao ? `<br><span style="color:var(--muted);font-size:.76rem">${p.descricao.substring(0,60)}${p.descricao.length>60?'…':''}</span>` : ''}</td>
+>>>>>>> Stashed changes
       <td><span style="font-size:.8rem;color:var(--muted)">${p.categoria || '–'}</span></td>
       <td style="font-weight:700;color:var(--gold)">R$ ${Number(p.preco||0).toFixed(2).replace('.',',')}</td>
       <td>${p.ativo !== false ? '<span class="badge badge-ativo">Ativo</span>' : '<span class="badge badge-inativo">Inativo</span>'}${p.destaque ? ' <span class="badge badge-destaque">★ Destaque</span>' : ''}${p.disponibilidade === 'encomenda' ? ' <span class="badge" style="background:#2a2205;color:var(--blue)">Sob encomenda</span>' : ''}${(p.estoque !== undefined && p.estoque !== null && Number(p.estoque) <= 0) ? ' <span class="badge badge-inativo"><i class="fa-solid fa-triangle-exclamation"></i> Esgotado</span>' : ''}${(p.estoque !== undefined && p.estoque !== null && Number(p.estoque) > 0) ? ` <span style="font-size:.72rem;color:var(--muted)">Estoque: ${p.estoque}</span>` : ''}</td>
       <td><div class="actions-cell">
         <button class="btn btn-ghost btn-sm" onclick="abrirModalEditar('${p.docId}')"><i class="fa-solid fa-pen"></i></button>
+<<<<<<< Updated upstream
+=======
+        <button class="btn btn-ghost btn-sm" title="Duplicar produto" onclick="duplicarProduto('${p.docId}')"><i class="fa-solid fa-copy"></i></button>
+>>>>>>> Stashed changes
         <button class="btn btn-danger btn-sm" onclick="confirmarExclusao('produto','${p.docId}','${p.nome.replace(/'/g,"\\'")}')"><i class="fa-solid fa-trash"></i></button>
       </div></td>
     </tr>`).join("");
@@ -1235,10 +1504,20 @@ function abrirModalCriar() {
   document.getElementById("form-material").value = "";
   document.getElementById("form-pedra").value    = "";
   document.getElementById("form-tamanho").value  = "";
+<<<<<<< Updated upstream
+=======
+  sincronizarEstoquePorTamanho({});
+>>>>>>> Stashed changes
   document.getElementById("form-disponibilidade").value = "pronta";
   document.getElementById("form-prazo").value    = "";
   alternarPrazoEncomenda();
   document.getElementById("form-estoque").value  = "";
+<<<<<<< Updated upstream
+=======
+  document.getElementById("form-eh-combo").checked = false;
+  renderizarItensCombo([]);
+  alternarComboForm();
+>>>>>>> Stashed changes
   document.getElementById("form-imagem").value   = "";
   document.getElementById("form-descricao").value= "";
   document.getElementById("form-ativo").checked  = true;
@@ -1261,10 +1540,20 @@ function abrirModalEditar(docId) {
   document.getElementById("form-material").value     = p.material || "";
   document.getElementById("form-pedra").value        = p.pedra || "";
   document.getElementById("form-tamanho").value      = (Array.isArray(p.tamanhos) && p.tamanhos.length) ? p.tamanhos.join(", ") : (p.tamanho || "");
+<<<<<<< Updated upstream
+=======
+  sincronizarEstoquePorTamanho(p.estoquePorTamanho || {});
+>>>>>>> Stashed changes
   document.getElementById("form-disponibilidade").value = p.disponibilidade || "pronta";
   document.getElementById("form-prazo").value        = p.prazoDias || "";
   alternarPrazoEncomenda();
   document.getElementById("form-estoque").value      = (p.estoque !== undefined && p.estoque !== null) ? p.estoque : "";
+<<<<<<< Updated upstream
+=======
+  document.getElementById("form-eh-combo").checked   = !!p.ehCombo;
+  renderizarItensCombo(p.comboItens || []);
+  alternarComboForm();
+>>>>>>> Stashed changes
   document.getElementById("form-imagem").value       = p.imagem || "";
   document.getElementById("form-descricao").value    = p.descricao || "";
   document.getElementById("form-ativo").checked      = p.ativo !== false;
@@ -1276,6 +1565,109 @@ function abrirModalEditar(docId) {
   abrirModal("modal-produto");
 }
 
+<<<<<<< Updated upstream
+=======
+// Abre o modal de edição pré-preenchido com os dados de outro produto, pra criar uma
+// variação rapidamente (ex: mesma peça em outro material) sem digitar tudo de novo.
+// A cópia nasce INATIVA (não aparece na loja) até o admin revisar e salvar de novo.
+function duplicarProduto(docId) {
+  const original = todosProdutos.find(x => x.docId === docId);
+  if (!original) return;
+  abrirModalEditar(docId);
+  document.getElementById("modal-titulo").innerHTML = '<i class="fa-solid fa-copy"></i> Duplicar Produto';
+  document.getElementById("form-id").value     = "";
+  document.getElementById("form-codigo").value = "";
+  const proximoId = todosProdutos.length ? Math.max(...todosProdutos.map(p => Number(p.id)||0)) + 1 : 1;
+  document.getElementById("form-codigo").placeholder = `Ex: AN01 (em branco = código automático #${proximoId})`;
+  const nomeInput = document.getElementById("form-nome");
+  nomeInput.value = (original.nome || "") + " (cópia)";
+  document.getElementById("form-ativo").checked = false;
+  toast("Produto duplicado — revise os dados e salve para publicar a cópia.", "ok");
+  setTimeout(() => { nomeInput.focus(); nomeInput.select(); }, 50);
+}
+
+// ── COMBO (produto que agrupa vários itens, cada um com tamanho opcional) ──
+function alternarComboForm() {
+  const ativo = document.getElementById("form-eh-combo").checked;
+  document.getElementById("combo-area").style.display = ativo ? "block" : "none";
+}
+
+function renderizarItensCombo(itens) {
+  const container = document.getElementById("combo-itens-lista");
+  container.innerHTML = "";
+  (itens || []).forEach(({ nome, tamanho, quantidade }) => adicionarLinhaComboItem(nome, tamanho, quantidade));
+}
+
+function adicionarLinhaComboItem(nome = "", tamanho = "", quantidade = 1) {
+  const container = document.getElementById("combo-itens-lista");
+  const linha = document.createElement("div");
+  linha.className = "combo-item-linha";
+  linha.style.cssText = "display:flex;gap:8px;align-items:center";
+  linha.innerHTML = `
+    <input type="number" class="combo-item-qtd" value="${quantidade}" min="1" step="1" style="width:60px" title="Quantidade">
+    <input type="text" class="combo-item-nome" placeholder="Nome do item (ex: Açaí)" value="${(nome||"").replace(/"/g, "&quot;")}" style="flex:1">
+    <input type="text" class="combo-item-tamanho" placeholder="Tamanho (opcional, ex: 400ml)" value="${(tamanho||"").replace(/"/g, "&quot;")}" style="width:160px">
+    <button type="button" class="btn btn-ghost btn-sm" onclick="this.closest('.combo-item-linha').remove()"><i class="fa-solid fa-trash"></i></button>`;
+  container.appendChild(linha);
+}
+
+function coletarItensCombo() {
+  return [...document.querySelectorAll("#combo-itens-lista .combo-item-linha")]
+    .map((linha) => ({
+      quantidade: parseInt(linha.querySelector(".combo-item-qtd").value, 10) || 1,
+      nome: linha.querySelector(".combo-item-nome").value.trim(),
+      tamanho: linha.querySelector(".combo-item-tamanho").value.trim(),
+    }))
+    .filter((item) => item.nome);
+}
+
+// Monta um nome sugerido a partir dos itens cadastrados (ex: "2x Açaí (400ml) + 1x Granola"),
+// pra empreendedora não precisar escrever o nome do combo na mão — ela pode ajustar depois.
+function gerarNomeCombo() {
+  const itens = coletarItensCombo();
+  if (!itens.length) { toast("Adicione ao menos um item do combo antes de gerar o nome.", "err"); return; }
+  const nome = itens
+    .map((it) => `${it.quantidade > 1 ? `${it.quantidade}x ` : ""}${it.nome}${it.tamanho ? ` (${it.tamanho})` : ""}`)
+    .join(" + ");
+  document.getElementById("form-nome").value = nome;
+  toast("Nome gerado — ajuste como preferir antes de salvar.", "ok");
+}
+
+// ── ESTOQUE POR TAMANHO (opcional — por padrão o estoque vale pro produto todo) ──
+// Reconstrói as linhas de estoque sempre que o campo "Tamanhos disponíveis" muda,
+// preservando os valores já digitados pra cada tamanho que continuar na lista.
+function sincronizarEstoquePorTamanho(valoresExistentes) {
+  const tamanhoRaw = document.getElementById("form-tamanho").value.trim();
+  const tamanhos = tamanhoRaw ? tamanhoRaw.split(",").map(t => t.trim()).filter(Boolean) : [];
+  const area = document.getElementById("estoque-tamanho-area");
+  const container = document.getElementById("estoque-tamanho-lista");
+
+  const valoresAtuais = valoresExistentes || coletarEstoquePorTamanho(true);
+  area.style.display = tamanhos.length > 1 ? "block" : "none";
+  if (tamanhos.length <= 1) { container.innerHTML = ""; return; }
+
+  container.innerHTML = tamanhos.map((t) => {
+    const valor = valoresAtuais[t] !== undefined ? valoresAtuais[t] : "";
+    return `<div style="display:flex;gap:8px;align-items:center">
+      <span style="width:70px;font-size:.85rem;font-weight:600">${t}</span>
+      <input type="number" class="estoque-tamanho-input" data-tamanho="${t.replace(/"/g,"&quot;")}" value="${valor}" min="0" step="1" placeholder="Sem controle" style="width:120px">
+    </div>`;
+  }).join("");
+}
+
+// manterValoresVazios: true ao reconstruir a lista (preserva o que já foi digitado);
+// false ao salvar (aí queremos só os tamanhos que realmente têm um número preenchido).
+function coletarEstoquePorTamanho(manterValoresVazios) {
+  const resultado = {};
+  document.querySelectorAll("#estoque-tamanho-lista .estoque-tamanho-input").forEach((input) => {
+    const val = input.value.trim();
+    if (val !== "") resultado[input.dataset.tamanho] = parseInt(val, 10) || 0;
+    else if (manterValoresVazios) resultado[input.dataset.tamanho] = undefined;
+  });
+  return resultado;
+}
+
+>>>>>>> Stashed changes
 async function salvarProduto() {
   const docId     = document.getElementById("form-id").value;
   const nome      = document.getElementById("form-nome").value.trim();
@@ -1293,11 +1685,23 @@ async function salvarProduto() {
     : null;
   const estoqueRaw = document.getElementById("form-estoque").value;
   const estoque    = estoqueRaw === "" ? null : Math.max(0, parseInt(estoqueRaw, 10) || 0);
+<<<<<<< Updated upstream
   const descricao = document.getElementById("form-descricao").value.trim();
   const ativo     = document.getElementById("form-ativo").checked;
   const destaque  = document.getElementById("form-destaque").checked;
 
   if (!nome || !categoria || isNaN(preco)) { toast("Preencha nome, categoria e preço.", "err"); return; }
+=======
+  const estoquePorTamanho = coletarEstoquePorTamanho(false);
+  const descricao = document.getElementById("form-descricao").value.trim();
+  const ativo     = document.getElementById("form-ativo").checked;
+  const destaque  = document.getElementById("form-destaque").checked;
+  const ehCombo   = document.getElementById("form-eh-combo").checked;
+  const comboItens = ehCombo ? coletarItensCombo() : [];
+
+  if (!nome || !categoria || isNaN(preco)) { toast("Preencha nome, categoria e preço.", "err"); return; }
+  if (ehCombo && !comboItens.length) { toast("Adicione ao menos um item do combo, ou desmarque \"Este produto é um combo\".", "err"); return; }
+>>>>>>> Stashed changes
 
   // Código é opcional, mas se preenchido precisa ser único (evita confundir produtos na hora de separar o pedido)
   if (codigo) {
@@ -1318,7 +1722,11 @@ async function salvarProduto() {
     }
   }
 
+<<<<<<< Updated upstream
   const dados = { nome, codigo, categoria, preco, material, pedra, tamanho, tamanhos, disponibilidade, prazoDias, estoque, imagem, galeria: _galeriaAtual, descricao, ativo, destaque };
+=======
+  const dados = { nome, codigo, categoria, preco, material, pedra, tamanho, tamanhos, disponibilidade, prazoDias, estoque, estoquePorTamanho, imagem, galeria: _galeriaAtual, descricao, ativo, destaque, ehCombo, comboItens };
+>>>>>>> Stashed changes
   try {
     if (docId) {
       await db.collection("produtos").doc(docId).update(dados);
@@ -1327,7 +1735,11 @@ async function salvarProduto() {
       const maxId = todosProdutos.length ? Math.max(...todosProdutos.map(p => Number(p.id)||0)) : 0;
       await db.collection("produtos").doc(String(maxId + 1)).set({
         ...dados, id: maxId + 1,
+<<<<<<< Updated upstream
         criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+=======
+        criadoEm: criarTimestampAgora()
+>>>>>>> Stashed changes
       });
       toast("Produto criado!", "ok");
     }
@@ -1743,7 +2155,11 @@ async function pdvFinalizarVenda() {
     pagamento: pagamentos.map(p => PAG_LABEL[p.forma] || p.forma).join(" + "),
     cliente: cliente || null,
     cupom: pdvCupomAplicado ? pdvCupomAplicado.codigo : null,
+<<<<<<< Updated upstream
     criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+=======
+    criadoEm: criarTimestampAgora()
+>>>>>>> Stashed changes
   };
 
   try {
@@ -2000,6 +2416,10 @@ function renderRelatorio() {
 
   renderRelatorioGrafico();
   renderRelatorioGraficoPagamento();
+<<<<<<< Updated upstream
+=======
+  renderRelatorioGraficoHorario();
+>>>>>>> Stashed changes
 
   const tbody = document.getElementById("relatorio-tabela");
   if (!vendasRelatorio.length) {
@@ -2221,6 +2641,7 @@ function renderRelatorioGraficoPagamento() {
   });
 }
 
+<<<<<<< Updated upstream
 // ── CONFIGURAÇÕES ─────────────────────────────────────────────────────────
 const CONFIG_PADRAO = {
   nomeLoja: "PG Semi Joias",
@@ -2249,6 +2670,109 @@ const CONFIG_PADRAO = {
   sobreLink: ""
 };
 
+=======
+// Mostra em que horários do dia o movimento é maior (ex: "pico às 19h") — ajuda a
+// decidir horário de reforço de equipe/estoque. Conta nº de vendas, não faturamento,
+// já que o objetivo aqui é "quantos pedidos chegam", não "quanto dinheiro entra".
+function renderRelatorioGraficoHorario() {
+  const svg = document.getElementById("relatorio-grafico-horario");
+  const tooltip = document.getElementById("relatorio-grafico-horario-tooltip");
+  const wrap = document.getElementById("relatorio-grafico-horario-wrap");
+  if (!svg) return;
+
+  const qtdPorHora = new Array(24).fill(0);
+  vendasRelatorio.forEach(v => {
+    const dt = v.criadoEm?.toDate ? v.criadoEm.toDate() : null;
+    if (!dt) return;
+    qtdPorHora[dt.getHours()]++;
+  });
+
+  // Mostra só a faixa de horas com algum movimento (ou, sem nenhuma venda ainda,
+  // um horário comercial padrão) — não faz sentido lotar o gráfico com madrugada vazia.
+  let horaIni = 8, horaFim = 22;
+  const horasComVenda = qtdPorHora.map((q, h) => (q > 0 ? h : null)).filter(h => h !== null);
+  if (horasComVenda.length) {
+    horaIni = Math.min(horaIni, Math.min(...horasComVenda));
+    horaFim = Math.max(horaFim, Math.max(...horasComVenda));
+  }
+  const dados = [];
+  for (let h = horaIni; h <= horaFim; h++) dados.push({ hora: h, qtd: qtdPorHora[h] });
+
+  const maiorValor = Math.max(0, ...dados.map(d => d.qtd));
+  const eixoMax = arredondarNice(maiorValor || 1);
+
+  const W = 800, H = 180;
+  const padL = 40, padR = 10, padT = 14, padB = 30;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const baseline = padT + plotH;
+
+  const slot = plotW / dados.length;
+  const barW = Math.max(3, Math.min(22, slot - 4));
+
+  let svgParts = "";
+  [0, 0.5, 1].forEach(frac => {
+    const y = baseline - plotH * frac;
+    const valor = Math.round(eixoMax * frac);
+    svgParts += `<line class="chart-gridline" x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}"></line>`;
+    svgParts += `<text class="chart-axis-label" x="${padL - 8}" y="${(y + 3).toFixed(1)}" text-anchor="end">${valor}</text>`;
+  });
+
+  dados.forEach((d, i) => {
+    const x = padL + i * slot + (slot - barW) / 2;
+    const alturaBarra = eixoMax > 0 ? (d.qtd / eixoMax) * plotH : 0;
+    const y = baseline - alturaBarra;
+    const r = 4;
+
+    if (d.qtd > 0 && alturaBarra > 0.5) {
+      const rr = Math.min(r, barW / 2, alturaBarra);
+      const path = `M${x.toFixed(1)},${(y + rr).toFixed(1)} Q${x.toFixed(1)},${y.toFixed(1)} ${(x + rr).toFixed(1)},${y.toFixed(1)} ` +
+        `L${(x + barW - rr).toFixed(1)},${y.toFixed(1)} Q${(x + barW).toFixed(1)},${y.toFixed(1)} ${(x + barW).toFixed(1)},${(y + rr).toFixed(1)} ` +
+        `L${(x + barW).toFixed(1)},${baseline.toFixed(1)} L${x.toFixed(1)},${baseline.toFixed(1)} Z`;
+      svgParts += `<path class="chart-bar" id="chart-bar-hora-${d.hora}" d="${path}"></path>`;
+    }
+
+    const rotulo = `${String(d.hora).padStart(2,"0")}h`;
+    svgParts += `<rect class="chart-bar-hit" data-hora="${d.hora}" data-qtd="${d.qtd}" x="${(padL + i * slot).toFixed(1)}" y="${padT}" width="${slot.toFixed(1)}" height="${plotH}" tabindex="0" role="img" aria-label="${rotulo}: ${d.qtd} venda(s)"></rect>`;
+    if (dados.length <= 12 || i % 2 === 0 || d.hora === horaFim) {
+      svgParts += `<text class="chart-axis-label" x="${(x + barW / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${rotulo}</text>`;
+    }
+  });
+
+  svg.innerHTML = svgParts;
+
+  const mostrarTooltip = (hitEl) => {
+    const hora = hitEl.getAttribute("data-hora");
+    const qtd  = Number(hitEl.getAttribute("data-qtd"));
+    tooltip.innerHTML = `<strong>${String(hora).padStart(2,"0")}h</strong> — ${qtd} venda${qtd === 1 ? "" : "s"}`;
+    tooltip.hidden = false;
+    const rectSvg = svg.getBoundingClientRect();
+    const rectWrap = wrap.getBoundingClientRect();
+    const escala = rectSvg.width / W;
+    const hitX = Number(hitEl.getAttribute("x")) + Number(hitEl.getAttribute("width")) / 2;
+    const hitY = Number(hitEl.getAttribute("y"));
+    tooltip.style.left = ((hitX * escala) + (rectSvg.left - rectWrap.left)) + "px";
+    tooltip.style.top  = ((hitY * escala) + (rectSvg.top - rectWrap.top) - 6) + "px";
+    const barEl = document.getElementById("chart-bar-hora-" + hora);
+    if (barEl) barEl.classList.add("is-hover");
+  };
+  const esconderTooltip = (hitEl) => {
+    tooltip.hidden = true;
+    const hora = hitEl.getAttribute("data-hora");
+    const barEl = document.getElementById("chart-bar-hora-" + hora);
+    if (barEl) barEl.classList.remove("is-hover");
+  };
+
+  svg.querySelectorAll(".chart-bar-hit").forEach(hitEl => {
+    hitEl.addEventListener("mouseenter", () => mostrarTooltip(hitEl));
+    hitEl.addEventListener("mouseleave", () => esconderTooltip(hitEl));
+    hitEl.addEventListener("focus", () => mostrarTooltip(hitEl));
+    hitEl.addEventListener("blur", () => esconderTooltip(hitEl));
+  });
+}
+
+// ── CONFIGURAÇÕES ─────────────────────────────────────────────────────────
+>>>>>>> Stashed changes
 function alternarDegradeHero() {
   const ativo = document.getElementById("config-hero-degrade-ativo").checked;
   document.getElementById("config-hero-degrade-area").style.display = ativo ? "block" : "none";
@@ -2296,6 +2820,11 @@ async function carregarConfiguracoes() {
     document.getElementById("config-cor-destaque").value   = cfg.corDestaque;
     document.getElementById("config-entrega-disponivel").checked  = cfg.entregaDisponivel !== false;
     document.getElementById("config-retirada-disponivel").checked = cfg.retiradaDisponivel !== false;
+<<<<<<< Updated upstream
+=======
+    renderizarListaBairros(cfg.taxasEntrega || []);
+    document.getElementById("config-aceitar-outros-bairros").checked = cfg.aceitarOutrosBairros !== false;
+>>>>>>> Stashed changes
     document.getElementById("config-sobre-nome").value  = cfg.sobreNome  || "";
     document.getElementById("config-sobre-texto").value = cfg.sobreTexto || "";
     document.getElementById("config-sobre-link").value  = cfg.sobreLink  || "";
@@ -2328,6 +2857,37 @@ function resetarUploadSobre() {
   document.getElementById("config-sobre-upload-filename").textContent   = "";
 }
 
+<<<<<<< Updated upstream
+=======
+// ── BAIRROS E TAXA DE ENTREGA ──────────────────────────────────────────────
+function renderizarListaBairros(lista) {
+  const container = document.getElementById("config-bairros-lista");
+  container.innerHTML = "";
+  (lista.length ? lista : []).forEach(({ bairro, taxa }) => adicionarLinhaBairro(bairro, taxa));
+}
+
+function adicionarLinhaBairro(bairro = "", taxa = 0) {
+  const container = document.getElementById("config-bairros-lista");
+  const linha = document.createElement("div");
+  linha.className = "bairro-linha";
+  linha.style.cssText = "display:flex;gap:8px;align-items:center";
+  linha.innerHTML = `
+    <input type="text" class="bairro-nome" placeholder="Nome do bairro" value="${bairro.replace(/"/g, "&quot;")}" style="flex:1">
+    <input type="number" class="bairro-taxa" placeholder="Taxa (R$)" min="0" step="0.5" value="${taxa}" style="width:110px">
+    <button type="button" class="btn btn-ghost btn-sm" onclick="this.closest('.bairro-linha').remove()"><i class="fa-solid fa-trash"></i></button>`;
+  container.appendChild(linha);
+}
+
+function coletarListaBairros() {
+  return [...document.querySelectorAll("#config-bairros-lista .bairro-linha")]
+    .map((linha) => ({
+      bairro: linha.querySelector(".bairro-nome").value.trim(),
+      taxa: parseFloat(linha.querySelector(".bairro-taxa").value) || 0,
+    }))
+    .filter((item) => item.bairro);
+}
+
+>>>>>>> Stashed changes
 async function salvarConfiguracoes() {
   const nomeLoja  = document.getElementById("config-nome-loja").value.trim();
   const whatsapp  = document.getElementById("config-whatsapp").value.trim().replace(/\D/g, "");
@@ -2351,6 +2911,11 @@ async function salvarConfiguracoes() {
   const corDestaque   = document.getElementById("config-cor-destaque").value;
   const entregaDisponivel  = document.getElementById("config-entrega-disponivel").checked;
   const retiradaDisponivel = document.getElementById("config-retirada-disponivel").checked;
+<<<<<<< Updated upstream
+=======
+  const taxasEntrega = coletarListaBairros();
+  const aceitarOutrosBairros = document.getElementById("config-aceitar-outros-bairros").checked;
+>>>>>>> Stashed changes
   const sobreNome  = document.getElementById("config-sobre-nome").value.trim();
   const sobreTexto = document.getElementById("config-sobre-texto").value.trim();
   const sobreLink  = document.getElementById("config-sobre-link").value.trim();
@@ -2412,6 +2977,10 @@ async function salvarConfiguracoes() {
       heroTag, heroTitulo, heroSubtitulo, heroCorFundo, heroCorFundoFim,
       logoUrl,
       entregaDisponivel, retiradaDisponivel,
+<<<<<<< Updated upstream
+=======
+      taxasEntrega, aceitarOutrosBairros,
+>>>>>>> Stashed changes
       sobreNome, sobreTexto, sobreFoto, sobreLink
     });
     toast("Configurações salvas!", "ok");
