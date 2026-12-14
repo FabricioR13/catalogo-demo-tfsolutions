@@ -353,14 +353,14 @@ NICHOS.crepe = {
         { id: "bebidas", nome: "Bebidas", icone: "fa-glass-water" },
     ],
     produtos: [
-        { id: 1, nome: "Frango com Catupiry", categoria: "salgados", preco: 22.00, descricao: "Recheio generoso de frango desfiado com catupiry.", imagem: foto("1737513916865-63c7fd3b67a7"), ativo: true, destaque: true, disponibilidade: "pronta-entrega" },
-        { id: 2, nome: "Carne Seca", categoria: "salgados", preco: 24.00, descricao: "Carne seca desfiada com cebola caramelizada.", imagem: foto("1737513916865-63c7fd3b67a7"), ativo: true, disponibilidade: "pronta-entrega" },
-        { id: 3, nome: "Romeu e Julieta", categoria: "doces", preco: 18.00, descricao: "Goiabada cremosa com queijo derretido.", imagem: foto("1565087170449-fa23854a6100"), ativo: true, destaque: true, disponibilidade: "pronta-entrega" },
-        { id: 4, nome: "Nutella com Morango", categoria: "doces", preco: 20.00, descricao: "Nutella e morangos frescos picados.", imagem: foto("1530968313155-63d6a989fc6d"), ativo: true, disponibilidade: "pronta-entrega" },
-        { id: 5, nome: "Suco Natural", categoria: "bebidas", preco: 9.00, descricao: "Feito na hora, sabores da casa.", imagem: foto("1596458578892-c2d150d36e75"), ativo: true, disponibilidade: "pronta-entrega" },
-        { id: 6, nome: "Frango com Requeijão", categoria: "salgados", preco: 21.00, descricao: "Frango desfiado com requeijão cremoso.", imagem: foto("1756421637296-ef4152678fd6"), ativo: true, disponibilidade: "pronta-entrega" },
-        { id: 7, nome: "Queijo com Orégano", categoria: "salgados", preco: 18.00, descricao: "Queijo derretido com orégano.", imagem: foto("1737513916865-63c7fd3b67a7"), ativo: true, disponibilidade: "pronta-entrega" },
-        { id: 8, nome: "Banana com Canela", categoria: "doces", preco: 16.00, descricao: "Banana caramelizada com canela e açúcar.", imagem: foto("1565087170449-fa23854a6100"), ativo: true, disponibilidade: "pronta-entrega" },
+        { id: 1, nome: "Frango com Catupiry", categoria: "salgados", preco: 22.00, descricao: "Recheio generoso de frango desfiado com catupiry.", imagem: foto("1734056650036-7002ede7b8f8"), ativo: true, destaque: true, disponibilidade: "pronta-entrega" },
+        { id: 2, nome: "Carne Seca", categoria: "salgados", preco: 24.00, descricao: "Carne seca desfiada com cebola caramelizada.", imagem: foto("1734056650036-7002ede7b8f8"), ativo: true, disponibilidade: "pronta-entrega" },
+        { id: 3, nome: "Romeu e Julieta", categoria: "doces", preco: 18.00, descricao: "Goiabada cremosa com queijo derretido.", imagem: foto("1734056650036-7002ede7b8f8"), ativo: true, destaque: true, disponibilidade: "pronta-entrega" },
+        { id: 4, nome: "Nutella com Morango", categoria: "doces", preco: 20.00, descricao: "Nutella e morangos frescos picados.", imagem: foto("1734056650036-7002ede7b8f8"), ativo: true, disponibilidade: "pronta-entrega" },
+        { id: 5, nome: "Suco Natural", categoria: "bebidas", preco: 9.00, descricao: "Feito na hora, sabores da casa.", imagem: foto("1734056650036-7002ede7b8f8"), ativo: true, disponibilidade: "pronta-entrega" },
+        { id: 6, nome: "Frango com Requeijão", categoria: "salgados", preco: 21.00, descricao: "Frango desfiado com requeijão cremoso.", imagem: foto("1734056650036-7002ede7b8f8"), ativo: true, disponibilidade: "pronta-entrega" },
+        { id: 7, nome: "Queijo com Orégano", categoria: "salgados", preco: 18.00, descricao: "Queijo derretido com orégano.", imagem: foto("1734056650036-7002ede7b8f8"), ativo: true, disponibilidade: "pronta-entrega" },
+        { id: 8, nome: "Banana com Canela", categoria: "doces", preco: 16.00, descricao: "Banana caramelizada com canela e açúcar.", imagem: foto("1734056650036-7002ede7b8f8"), ativo: true, disponibilidade: "pronta-entrega" },
     ],
 };
 
