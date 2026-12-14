@@ -1,32 +1,11 @@
-<<<<<<< Updated upstream
-// ─── FIREBASE CONFIG ──────────────────────────────────────────────────────────
-// TODO: preencher com as credenciais do Firebase deste projeto
-const firebaseConfig = {
-  apiKey: "AIzaSyDWjMVhV-nSfQ4GKdDwojfS-ztMDHk4TUA",
-  authDomain: "pg-semijoias.firebaseapp.com",
-  projectId: "pg-semijoias",
-  storageBucket: "pg-semijoias.firebasestorage.app",
-  messagingSenderId: "255257308436",
-  appId: "1:255257308436:web:f08fe6e53c98bf7f8de601"
-};
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-=======
 // ─── DEMO TF SOLUTIONS ──────────────────────────────────────────────────────────
 // Esta é uma cópia de demonstração: a vitrine pública não usa mais Firebase — os
 // dados vêm do arquivo nichos.js (carregado antes deste script), escolhidos pelo
 // visitante na tela inicial. Ver nichos.js para os dados de cada nicho.
->>>>>>> Stashed changes
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ─── CRÉDITO DO PRODUTOR (TF SOLUTIONS) ────────────────────────────────────────
 // WhatsApp da TF Solutions, produtora deste site/sistema — usado só no link de
-<<<<<<< Updated upstream
-// crédito do rodapé (não é dado da loja, não vem do Firestore).
-const TF_SOLUTIONS_WHATSAPP = "5551982165186";
-// ─────────────────────────────────────────────────────────────────────────────
-
-=======
 // crédito do rodapé.
 const TF_SOLUTIONS_WHATSAPP = "5551982165186";
 // ─────────────────────────────────────────────────────────────────────────────
@@ -66,7 +45,6 @@ const escolherNicho = () => new Promise((resolve) => {
 });
 // ─────────────────────────────────────────────────────────────────────────────
 
->>>>>>> Stashed changes
 document.addEventListener("DOMContentLoaded", async () => {
     // --- SELETORES GLOBAIS ---
     const cartIcon = document.querySelector(".cart-icon"),
@@ -79,14 +57,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     const deliveryToggleBtns = document.querySelectorAll(".delivery-btn");
     const deliveryForm = document.getElementById("delivery-form-container"),
         pickupForm = document.getElementById("pickup-form-container");
-<<<<<<< Updated upstream
-=======
     const OPCAO_OUTRO_BAIRRO = "__outro";
     const bairroSelect = document.getElementById("delivery-bairro"),
         bairroOutroGroup = document.getElementById("delivery-bairro-outro-group"),
         bairroOutroInput = document.getElementById("delivery-bairro-outro"),
         deliveryFeeNoticeElem = document.getElementById("delivery-fee-notice");
->>>>>>> Stashed changes
     const trocoContainer = document.getElementById("troco-container");
     const couponInput = document.getElementById("coupon-input"),
         applyCouponBtn = document.getElementById("apply-coupon-btn"),
@@ -95,11 +70,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         cartDiscountElem = document.getElementById("cart-discount"),
         discountLineElem = document.querySelector(".discount-line"),
         totalElem = document.getElementById("cart-total");
-<<<<<<< Updated upstream
-=======
     const deliveryFeeLineElem = document.getElementById("cart-delivery-fee-line"),
         deliveryFeeValorElem = document.getElementById("cart-delivery-fee");
->>>>>>> Stashed changes
     const finishOrderBtn = document.getElementById("finish-order-btn"),
         finishOrderTotalElem = document.getElementById("finish-order-total");
     // Seletores da barra inferior
@@ -146,9 +118,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         detailSizeSelect = document.getElementById("detail-size-select"),
         detailTagEl = document.getElementById("detail-tag"),
         detailPriceEl = document.getElementById("detail-price"),
-<<<<<<< Updated upstream
-        detailComprarBtn = document.getElementById("detail-comprar-btn");
-=======
         detailComprarBtn = document.getElementById("detail-comprar-btn"),
         detailComboItensEl = document.getElementById("detail-combo-itens"),
         detailComboListaEl = document.getElementById("detail-combo-lista");
@@ -159,7 +128,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         (comboItens || [])
             .map((it) => `${it.quantidade > 1 ? `${it.quantidade}x ` : ""}${it.nome}${it.tamanho ? ` (${it.tamanho})` : ""}`)
             .join(", ");
->>>>>>> Stashed changes
 
     // Seletores do modal "Guia de tamanho de anel" (acessível só de um lugar: ao lado das categorias)
     const guiaOverlay = document.getElementById("guia-overlay"),
@@ -174,31 +142,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const categoriesBar = document.querySelector(".categories-bar");
     const searchInput = document.querySelector(".search-input");
 
-<<<<<<< Updated upstream
-    // --- CARREGAR PRODUTOS DO FIREBASE ---
-    let produtos = [];
-    try {
-        const snap = await db.collection("produtos")
-            .where("ativo", "!=", false)
-            .get();
-        produtos = snap.docs.map(d => ({ ...d.data() }));
-    } catch (e) {
-        console.error("Erro ao carregar produtos do Firebase:", e);
-    }
-
-    // --- CARREGAR CUPONS DO FIREBASE ---
-    let coupons = [];
-    try {
-        const cuponsSnap = await db.collection("cupons").get();
-        coupons = cuponsSnap.docs.map((d) => ({ docId: d.id, ...d.data() }));
-    } catch (e) {
-        console.error("Erro ao carregar cupons do Firebase:", e);
-    }
-
-    // --- CARREGAR CATEGORIAS DO FIREBASE ---
-    // A barra de categorias da loja é montada a partir da coleção "categorias":
-    // basta cadastrar/editar categorias pelo admin, sem precisar mexer neste arquivo.
-=======
     // --- ESCOLHA DO NICHO (só nesta demo) ---
     const nichoEscolhido = await escolherNicho();
     const nichoData = NICHOS[nichoEscolhido];
@@ -210,29 +153,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     let coupons = (nichoData.cupons || []).map((c, i) => ({ docId: String(i), ...c }));
 
     // --- CARREGAR CATEGORIAS DO NICHO ESCOLHIDO ---
->>>>>>> Stashed changes
     const CATEGORIAS_PADRAO = [
         { id: "anéis", nome: "Anéis", icone: "fa-ring" },
         { id: "pulseiras", nome: "Pulseiras", icone: "fa-circle-notch" },
         { id: "brincos", nome: "Brincos", icone: "fa-gem" },
     ];
-<<<<<<< Updated upstream
-    let categorias = [];
-    try {
-        const categoriasSnap = await db.collection("categorias").get();
-        categorias = categoriasSnap.docs
-            .map((d) => ({ ...d.data() }))
-            .filter((c) => c.id !== "all"); // "Todos" já é gerado automaticamente
-    } catch (e) {
-        console.error("Erro ao carregar categorias do Firebase:", e);
-    }
-    if (!categorias.length) categorias = CATEGORIAS_PADRAO;
-
-    // --- CARREGAR CONFIGURAÇÕES DA LOJA DO FIREBASE ---
-    const CONFIG_PADRAO = {
-        nomeLoja: "PG Semi Joias",
-        whatsapp: "558182362638",
-=======
     let categorias = (nichoData.categorias || []).filter((c) => c.id !== "all");
     if (!categorias.length) categorias = CATEGORIAS_PADRAO;
 
@@ -240,7 +165,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const CONFIG_PADRAO = {
         nomeLoja: "Loja Demonstrativa",
         whatsapp: TF_WHATSAPP_DEMO,
->>>>>>> Stashed changes
         retiradaDias: [0, 1, 2, 3, 4, 5, 6],
         retiradaHoraInicio: "08:00",
         retiradaHoraFim: "18:00",
@@ -251,41 +175,22 @@ document.addEventListener("DOMContentLoaded", async () => {
         corPrimaria: "#B08D57",
         corSecundaria: "#1C1B1F",
         corDestaque: "#D4AF37",
-<<<<<<< Updated upstream
-        heroTag: "Coleção Exclusiva",
-        heroTitulo: "Peças feitas para brilhar",
-        heroSubtitulo: "Joias selecionadas com carinho para todos os momentos",
-=======
         heroTag: "Catálogo demonstrativo",
         heroTitulo: "Sua loja online, pronta para vender",
         heroSubtitulo: "Escolha os produtos e finalize o pedido pelo WhatsApp",
->>>>>>> Stashed changes
         heroCorFundo: "#0B1220",
         heroCorFundoFim: "",
         logoUrl: "",
         entregaDisponivel: true,
         retiradaDisponivel: true,
-<<<<<<< Updated upstream
-=======
         taxasEntrega: [],
         aceitarOutrosBairros: true,
->>>>>>> Stashed changes
         sobreNome: "",
         sobreTexto: "",
         sobreFoto: "",
         sobreLink: "",
     };
-<<<<<<< Updated upstream
-    let configLoja = { ...CONFIG_PADRAO };
-    try {
-        const configDoc = await db.collection("configuracoes").doc("geral").get();
-        if (configDoc.exists) configLoja = { ...CONFIG_PADRAO, ...configDoc.data() };
-    } catch (e) {
-        console.error("Erro ao carregar configurações da loja:", e);
-    }
-=======
     let configLoja = { ...CONFIG_PADRAO, ...(nichoData.config || {}) };
->>>>>>> Stashed changes
 
     // --- ESTADO DA APLICAÇÃO ---
     // (declarado antes de aplicarConfiguracoesDaLoja porque ela pode ajustar tipoEntrega)
@@ -310,8 +215,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         return luminancia > 0.5;
     };
 
-<<<<<<< Updated upstream
-=======
     // --- ENTREGA POR BAIRRO (taxa variável conforme o bairro escolhido) ---
     const taxasEntrega = () => configLoja.taxasEntrega || [];
 
@@ -377,7 +280,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     };
 
->>>>>>> Stashed changes
     const aplicarConfiguracoesDaLoja = () => {
         document.title = configLoja.nomeLoja;
 
@@ -630,13 +532,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                 }
                 return validarCampos(["pickup-date", "pickup-time"]);
             }
-<<<<<<< Updated upstream
-            return validarCampos(["delivery-cep", "delivery-address"]);
-=======
             const camposEntrega = ["delivery-address", "delivery-numero", "delivery-bairro"];
             if (bairroEscolhido() === OPCAO_OUTRO_BAIRRO) camposEntrega.push("delivery-bairro-outro");
             return validarCampos(camposEntrega);
->>>>>>> Stashed changes
         }
         if (etapaAtual === 4) {
             return validarCampos(["identificacao-nome", "identificacao-telefone"]);
@@ -661,12 +559,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (tipoEntrega === "delivery") {
             const cep = document.getElementById("delivery-cep").value;
             const endereco = document.getElementById("delivery-address").value;
-<<<<<<< Updated upstream
-            resumoEntregaBloco.innerHTML = `
-                <h5>Entrega (Moto)</h5>
-                <p>CEP: ${cep}</p>
-                <p>Endereço: ${endereco}</p>`;
-=======
             const numero = document.getElementById("delivery-numero").value;
             const bairro = bairroEscolhido() === OPCAO_OUTRO_BAIRRO
                 ? (bairroOutroInput?.value || "").trim()
@@ -681,7 +573,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                 ${cep ? `<p>CEP: ${cep}</p>` : ""}
                 ${bairro ? `<p>Bairro: ${bairro}</p>` : ""}
                 <p>Taxa de entrega: ${taxaTexto}</p>`;
->>>>>>> Stashed changes
         } else {
             const dataInput = document.getElementById("pickup-date").value;
             const hora = document.getElementById("pickup-time").value;
@@ -818,9 +709,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         detailDescricaoEl.textContent = produto.descricao || "";
 
-<<<<<<< Updated upstream
-        const esgotado = produto.estoque !== undefined && produto.estoque !== null && Number(produto.estoque) <= 0;
-=======
         // Combo: mostra a composição (itens + tamanhos definidos pelo admin ao montar o combo)
         const comboItens = produto.ehCombo && Array.isArray(produto.comboItens) ? produto.comboItens : [];
         if (comboItens.length) {
@@ -833,7 +721,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         const esgotado = produtoEsgotado(produto);
->>>>>>> Stashed changes
         if (esgotado) {
             detailTagEl.textContent = "Esgotado";
             detailTagEl.className = "product-tag tag-esgotado";
@@ -852,11 +739,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (temTamanhos) {
             detailSizeSelect.innerHTML =
                 `<option value="" selected disabled>Escolha o tamanho</option>` +
-<<<<<<< Updated upstream
-                produto.tamanhos.map((t) => `<option value="${t}">${t}</option>`).join("");
-=======
                 produto.tamanhos.map((t) => `<option value="${t}"${tamanhoEsgotado(produto, t) ? " disabled" : ""}>${t}${tamanhoEsgotado(produto, t) ? " - Esgotado" : ""}</option>`).join("");
->>>>>>> Stashed changes
             detailSizeSelect.hidden = false;
         } else {
             detailSizeSelect.hidden = true;
@@ -914,11 +797,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     guiaClose.addEventListener("click", fecharGuia);
     guiaOverlay.addEventListener("click", fecharGuia);
     guiaTamanhoLink.addEventListener("click", abrirGuia);
-<<<<<<< Updated upstream
-=======
     // O guia é de tamanho de anel: só faz sentido no nicho de semijoias.
     guiaTamanhoLink.hidden = nichoEscolhido !== "semijoias";
->>>>>>> Stashed changes
 
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
@@ -1015,37 +895,23 @@ document.addEventListener("DOMContentLoaded", async () => {
                         p.disponibilidade === "encomenda"
                             ? `<span class="product-tag tag-encomenda">Sob encomenda${p.prazoDias ? ` · ${p.prazoDias} dias` : ""}</span>`
                             : "";
-<<<<<<< Updated upstream
-                    const esgotado =
-                        p.estoque !== undefined &&
-                        p.estoque !== null &&
-                        Number(p.estoque) <= 0;
-=======
                     const esgotado = produtoEsgotado(p);
->>>>>>> Stashed changes
                     const tagEsgotado = esgotado
                         ? `<span class="product-tag tag-esgotado">Esgotado</span>`
                         : "";
                     const badgeDestaque = p.destaque
                         ? `<span class="product-badge-destaque"><i class="fa-solid fa-star" aria-hidden="true"></i> Destaque</span>`
                         : "";
-<<<<<<< Updated upstream
-=======
                     const badgeCombo = p.ehCombo
                         ? `<span class="combo-badge"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Combo</span><br>`
                         : "";
->>>>>>> Stashed changes
                     // Seletor de tamanho: só aparece quando há mais de um tamanho cadastrado —
                     // o cliente precisa escolher um antes de conseguir comprar.
                     const temTamanhos = Array.isArray(p.tamanhos) && p.tamanhos.length > 1;
                     const seletorTamanho = temTamanhos
                         ? `<select class="product-size-select" aria-label="Escolha o tamanho de ${p.nome}">
                                 <option value="" selected disabled>Escolha o tamanho</option>
-<<<<<<< Updated upstream
-                                ${p.tamanhos.map((t) => `<option value="${t}">${t}</option>`).join("")}
-=======
                                 ${p.tamanhos.map((t) => `<option value="${t}"${tamanhoEsgotado(p, t) ? " disabled" : ""}>${t}${tamanhoEsgotado(p, t) ? " - Esgotado" : ""}</option>`).join("")}
->>>>>>> Stashed changes
                            </select>`
                         : "";
                     return `
@@ -1054,10 +920,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                             <img class="product-img" src="${p.imagem}" alt="${p.nome}" loading="lazy">
                             <div class="product-info">
                                 <p class="product-code">Código: ${codigoDoProduto(p)}</p>
-<<<<<<< Updated upstream
-=======
                                 ${badgeCombo}
->>>>>>> Stashed changes
                                 <h3 class="product-name">${p.nome}</h3>
                                 ${detalhes ? `<p class="product-details">${detalhes}</p>` : ""}
                                 <p class="product-description">${p.descricao}</p>
@@ -1073,12 +936,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     };
 
-<<<<<<< Updated upstream
-    // Produtos com mais de um tamanho geram uma "chave" própria por tamanho no carrinho
-    // (produtoId + tamanho), pra dar pra ter o mesmo produto em tamanhos diferentes como
-    // itens separados. O controle de estoque continua somando as quantidades de TODOS os
-    // tamanhos do mesmo produto, já que o estoque é cadastrado por produto, não por tamanho.
-=======
     // --- ESTOQUE POR TAMANHO (opcional — cadastrado no admin por tamanho, ex: "De P só temos 2 hoje") ---
     // Quando o admin não configura estoque de um tamanho específico, ele cai no controle
     // antigo (por produto inteiro, somando todos os tamanhos juntos).
@@ -1111,26 +968,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     // (produtoId + tamanho), pra dar pra ter o mesmo produto em tamanhos diferentes como
     // itens separados. Quando o tamanho tem estoque próprio cadastrado, o limite é checado
     // só pra esse tamanho; senão, o controle soma todos os tamanhos juntos (como sempre foi).
->>>>>>> Stashed changes
     const adicionarAoCarrinho = (produtoId, productCard, tamanho) => {
         const produto = produtos.find((p) => p.id === produtoId);
         if (!produto) return;
 
         const chave = tamanho ? `${produtoId}__${tamanho}` : String(produtoId);
-<<<<<<< Updated upstream
-        const qtdAtualTotal = carrinho
-            .filter((item) => item.id === produtoId)
-            .reduce((acc, item) => acc + item.quantidade, 0);
-        if (
-            produto.estoque !== undefined &&
-            produto.estoque !== null &&
-            qtdAtualTotal + 1 > Number(produto.estoque)
-        ) {
-            alert(
-                `Ops! Só temos ${produto.estoque} unidade(s) de "${produto.nome}" disponível(is) no momento.`,
-            );
-            return;
-=======
 
         if (tamanho && tamanhoTemEstoqueControlado(produto, tamanho)) {
             const qtdDesseTamanho = carrinho
@@ -1155,7 +997,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                 );
                 return;
             }
->>>>>>> Stashed changes
         }
 
         if (productCard) animacaoVoarParaCarrinho(productCard);
@@ -1206,10 +1047,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                                 <p class="cart-item-codigo">Código: ${codigoDoProduto(item)}</p>
                                 <h4 class="cart-item-name">${item.nome}${item.tamanhoSelecionado ? ` <span class="cart-item-size">(Tam. ${item.tamanhoSelecionado})</span>` : ""}</h4>
                                 ${item.descricao ? `<p class="cart-item-desc">${item.descricao.length > 70 ? item.descricao.substring(0, 70) + "…" : item.descricao}</p>` : ""}
-<<<<<<< Updated upstream
-=======
                                 ${item.ehCombo && Array.isArray(item.comboItens) && item.comboItens.length ? `<p class="cart-item-combo">${textoItensCombo(item.comboItens)}</p>` : ""}
->>>>>>> Stashed changes
                                 <p class="cart-item-price">${formatarMoeda(item.preco)}${item.quantidade > 1 ? ` <span class="cart-item-price-total">(${item.quantidade}x = ${formatarMoeda(item.preco * item.quantidade)})</span>` : ""}</p>
                                 <div class="cart-item-controls">
                                     <button class="quantity-btn" data-action="diminuir">-</button>
@@ -1242,12 +1080,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         const discountAmount = calcularDesconto(subtotal);
-<<<<<<< Updated upstream
-        const total = subtotal - discountAmount;
-=======
         const taxaEntrega = taxaEntregaAtual();
         const total = subtotal - discountAmount + taxaEntrega;
->>>>>>> Stashed changes
         subtotalElem.textContent = formatarMoeda(subtotal);
         if (discountAmount > 0) {
             cartDiscountElem.textContent = `- ${formatarMoeda(discountAmount)}`;
@@ -1255,8 +1089,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         } else {
             discountLineElem.style.display = "none";
         }
-<<<<<<< Updated upstream
-=======
         if (deliveryFeeLineElem) {
             if (tipoEntrega === "delivery" && taxaEntrega > 0) {
                 deliveryFeeValorElem.textContent = formatarMoeda(taxaEntrega);
@@ -1265,7 +1097,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                 deliveryFeeLineElem.style.display = "none";
             }
         }
->>>>>>> Stashed changes
         totalElem.textContent = formatarMoeda(total);
         cartBadge.textContent = qtdTotalItens;
         cartIconTotalElem.textContent = formatarMoeda(total);
@@ -1340,32 +1171,23 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         const fieldsToValidate = tipoEntrega === "delivery"
-<<<<<<< Updated upstream
-            ? ["delivery-cep", "delivery-address", "identificacao-nome", "identificacao-telefone"]
-            : ["pickup-date", "pickup-time", "identificacao-nome", "identificacao-telefone"];
-=======
             ? ["delivery-address", "delivery-numero", "delivery-bairro", "identificacao-nome", "identificacao-telefone"]
             : ["pickup-date", "pickup-time", "identificacao-nome", "identificacao-telefone"];
         if (tipoEntrega === "delivery" && bairroEscolhido() === OPCAO_OUTRO_BAIRRO) {
             fieldsToValidate.push("delivery-bairro-outro");
         }
->>>>>>> Stashed changes
 
         if (!validarCampos(fieldsToValidate)) return;
 
         const pedidoId = gerarIdPedido();
         const numeroWhatsApp = configLoja.whatsapp;
         const itensPedido = carrinho
-<<<<<<< Updated upstream
-            .map((item) => `  - ${item.quantidade}x [${codigoDoProduto(item)}] ${item.nome}${item.tamanhoSelecionado ? ` (Tam. ${item.tamanhoSelecionado})` : ""}`)
-=======
             .map((item) => {
                 const combo = item.ehCombo && Array.isArray(item.comboItens) && item.comboItens.length
                     ? `\n      (${textoItensCombo(item.comboItens)})`
                     : "";
                 return `  - ${item.quantidade}x [${codigoDoProduto(item)}] ${item.nome}${item.tamanhoSelecionado ? ` (Tam. ${item.tamanhoSelecionado})` : ""}${combo}`;
             })
->>>>>>> Stashed changes
             .join("\n");
         const subtotal = carrinho.reduce(
             (acc, item) => acc + item.preco * item.quantidade,
@@ -1385,12 +1207,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (personalizacao) extrasInfo += `\n*Gravação/Personalização:* ${personalizacao}`;
         if (embrulharPresente) extrasInfo += `\n*Embalagem para presente:* Sim`;
 
-<<<<<<< Updated upstream
-        const total = subtotal - discountAmount;
-        let mensagem = `*-- NOVO PEDIDO ${configLoja.nomeLoja} --*\n*Nº do Pedido:* #${pedidoId}\n\n*Itens:*\n${itensPedido}\n\n*Subtotal:* ${formatarMoeda(
-            subtotal,
-        )}${cupomInfo}\n*Total:* ${formatarMoeda(
-=======
         const taxaEntrega = taxaEntregaAtual();
         const total = subtotal - discountAmount + taxaEntrega;
         let entregaInfo = "";
@@ -1401,7 +1217,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         let mensagem = `*-- NOVO PEDIDO ${configLoja.nomeLoja} --*\n*Nº do Pedido:* #${pedidoId}\n\n*Itens:*\n${itensPedido}\n\n*Subtotal:* ${formatarMoeda(
             subtotal,
         )}${cupomInfo}${entregaInfo}\n*Total:* ${formatarMoeda(
->>>>>>> Stashed changes
             total,
         )}${extrasInfo}\n\n-------------------------\n\n`;
 
@@ -1421,11 +1236,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (tipoEntrega === "delivery") {
             const address = document.getElementById("delivery-address").value;
-<<<<<<< Updated upstream
-            const cep = document.getElementById("delivery-cep").value;
-
-            mensagem += `*Tipo de Pedido:* Entrega (Moto)\n\n*Nome:* ${nome}\n*Telefone:* ${telefone}\n*CEP:* ${cep}\n*Endereço:* ${address}\n\n${paymentInfo}`;
-=======
             const numero = document.getElementById("delivery-numero").value;
             const cep = document.getElementById("delivery-cep").value;
             const cepInfo = cep ? `\n*CEP:* ${cep}` : "";
@@ -1435,7 +1245,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             const bairroInfo = bairro ? `\n*Bairro:* ${bairro}` : "";
 
             mensagem += `*Tipo de Pedido:* Entrega (Moto)\n\n*Nome:* ${nome}\n*Telefone:* ${telefone}\n*Endereço:* ${address}, nº ${numero}${cepInfo}${bairroInfo}\n\n${paymentInfo}`;
->>>>>>> Stashed changes
         } else {
             const dataInput = document.getElementById("pickup-date").value;
             const hora = document.getElementById("pickup-time").value;
@@ -1529,11 +1338,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 deliveryForm.style.display = "none";
                 pickupForm.style.display = "block";
             }
-<<<<<<< Updated upstream
-=======
             atualizarAvisoEntrega();
             atualizarCarrinho();
->>>>>>> Stashed changes
         }),
     );
 
@@ -1575,11 +1381,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
     novoPedidoBtn.addEventListener("click", iniciarNovoPedido);
 
-<<<<<<< Updated upstream
-    // --- INICIALIZAÇÃO ---
-    renderCategorias();
-    filtrarEMostrarProdutos();
-=======
     bairroSelect?.addEventListener("change", () => {
         atualizarAvisoEntrega();
         atualizarCarrinho();
@@ -1590,7 +1391,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     filtrarEMostrarProdutos();
     montarBairros();
     atualizarAvisoEntrega();
->>>>>>> Stashed changes
     atualizarCarrinho();
     mostrarEtapa(1);
 });
