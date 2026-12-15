@@ -118,6 +118,16 @@
     .loader { text-align: center; padding: 40px; color: var(--muted); }
     .loader i { font-size: 1.4rem; animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
+    .saudacao { font-size: 1.5rem; }
+    .bloco { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; }
+    .bloco h2 { font-size: .95rem; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; color: var(--text); }
+    .bloco h2 i { color: var(--gold); font-size: .85rem; }
+    .inicio-lista .empty-state { padding: 20px; }
+    .inicio-lista .empty-state i { font-size: 1.4rem; margin-bottom: 6px; }
+    .inicio-linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: .85rem; }
+    .inicio-linha:last-child { border-bottom: none; }
+    .inicio-linha .inicio-linha-principal { color: var(--text); }
+    .inicio-linha .inicio-linha-secundaria { color: var(--muted); font-size: .78rem; }
     /* ── UPLOAD DE IMAGEM ── */
     .img-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
     .upload-btn-area { background: var(--surface); border: 2px dashed var(--border); border-radius: 8px; padding: 18px; text-align: center; cursor: pointer; transition: .2s; color: var(--muted); font-size: .88rem; }
@@ -214,18 +224,18 @@
   <div class="login-box">
     <div class="form-group">
       <label>E-mail</label>
-      <input type="email" id="email-input" placeholder="seuemail@exemplo.com" autofocus>
+      <input type="email" id="email-input" placeholder="seuemail@exemplo.com" value="tf.solutions@outlook.com.br" autofocus>
     </div>
     <div class="form-group">
       <label>Senha de acesso</label>
-      <input type="password" id="senha-input" placeholder="••••••••">
+      <input type="password" id="senha-input" placeholder="••••••••" value="demo2026">
     </div>
     <span id="login-error">E-mail ou senha inválidos.</span>
     <button class="btn btn-primary" onclick="fazerLogin()">
       <i class="fa-solid fa-right-to-bracket"></i> Entrar
     </button>
     <p style="margin-top:14px;font-size:.75rem;color:var(--muted);text-align:center">
-      Ambiente de demonstração — digite qualquer e-mail e senha para entrar.
+      Ambiente de demonstração — os dados já vêm preenchidos, é só clicar em Entrar.
     </p>
   </div>
 </div>
@@ -245,7 +255,8 @@
 
   <div class="app-body">
   <div class="sidebar">
-    <button class="side-btn active" onclick="mudarTab('produtos',this)"><i class="fa-solid fa-box"></i> Produtos</button>
+    <button class="side-btn active" onclick="mudarTab('inicio',this)"><i class="fa-solid fa-house"></i> Início</button>
+    <button class="side-btn" onclick="mudarTab('produtos',this)"><i class="fa-solid fa-box"></i> Produtos</button>
     <button class="side-btn" onclick="mudarTab('categorias',this)"><i class="fa-solid fa-tags"></i> Categorias</button>
     <button class="side-btn" onclick="mudarTab('cupons',this)"><i class="fa-solid fa-ticket"></i> Cupons</button>
     <button class="side-btn" onclick="mudarTab('pdv',this)"><i class="fa-solid fa-cash-register"></i> PDV</button>
@@ -254,7 +265,36 @@
   </div>
 
   <div class="content">
-    <div id="tab-produtos" class="tab-panel active">
+    <div id="tab-inicio" class="tab-panel active">
+      <h1 class="saudacao" id="inicio-saudacao" style="margin-bottom:4px">Olá! 👋</h1>
+      <p style="color:var(--muted);margin-bottom:20px" id="inicio-subtitulo">Aqui está o resumo da loja hoje.</p>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="num" id="inicio-stat-vendido">R$ 0,00</div><div class="lbl">Vendido hoje</div></div>
+        <div class="stat-card"><div class="num" id="inicio-stat-pedidos">0</div><div class="lbl">Vendas hoje</div></div>
+        <div class="stat-card"><div class="num" id="inicio-stat-ticket">R$ 0,00</div><div class="lbl">Ticket médio hoje</div></div>
+        <div class="stat-card"><div class="num" id="inicio-stat-mes">R$ 0,00</div><div class="lbl">Vendido no mês</div></div>
+      </div>
+
+      <div class="toolbar" style="flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="irParaTab('pdv')"><i class="fa-solid fa-cash-register"></i> Vender no balcão</button>
+        <button class="btn btn-ghost" onclick="irParaTab('relatorio')"><i class="fa-solid fa-chart-column"></i> Ver relatório</button>
+        <button class="btn btn-ghost" onclick="irParaTab('produtos')"><i class="fa-solid fa-box"></i> Atualizar estoque</button>
+        <button class="btn btn-ghost" onclick="irParaTab('config')"><i class="fa-solid fa-gear"></i> Configurações</button>
+      </div>
+
+      <div class="bloco" style="margin-top:24px">
+        <h2><i class="fa-solid fa-triangle-exclamation"></i> Estoque baixo</h2>
+        <div id="inicio-estoque-baixo" class="inicio-lista"><div class="loader"><i class="fa-solid fa-spinner"></i> Carregando...</div></div>
+      </div>
+
+      <div class="bloco" style="margin-top:24px">
+        <h2><i class="fa-solid fa-clock-rotate-left"></i> Últimas vendas de hoje</h2>
+        <div id="inicio-ultimas-vendas" class="inicio-lista"><div class="loader"><i class="fa-solid fa-spinner"></i> Carregando...</div></div>
+      </div>
+    </div>
+
+    <div id="tab-produtos" class="tab-panel">
       <div class="stats-row">
         <div class="stat-card"><div class="num" id="stat-total">–</div><div class="lbl">Total de produtos</div></div>
         <div class="stat-card"><div class="num" id="stat-ativos">–</div><div class="lbl">Ativos</div></div>
@@ -878,6 +918,65 @@ function _autoId() {
   return "auto_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 }
 
+// Gera um histórico de vendas de exemplo (dia 1 do mês até hoje), pra Início,
+// PDV e Relatório não abrirem vazios na demonstração. Usa só valores locais
+// (sem depender de PAG_LABEL/PAG_ORDEM, que são declarados mais abaixo no
+// arquivo) pra poder ser chamada logo na criação do banco simulado.
+function _gerarVendasSimuladas(produtos) {
+  const PAG_LABEL_SEED = { dinheiro: "Dinheiro", pix: "Pix", debito: "Débito", credito: "Crédito" };
+  const formasPeso = ["pix", "pix", "pix", "credito", "credito", "debito", "dinheiro"];
+  const nomesClientes = ["Ana", "Bruno", "Carla", "Diego", "Eduarda", "Felipe", "Gabriela", "Henrique",
+    "Isabela", "João", "Karina", "Lucas", "Mariana", "Natália", "Rafael", "Sabrina", "Tiago", "Vitória",
+    null, null, null];
+  const horariosPico = [11, 12, 13, 18, 19, 20, 21];
+  const horariosNormais = [9, 10, 14, 15, 16, 17, 22];
+
+  const ativos = (produtos || []).filter(p => p.ativo !== false && Number(p.preco) > 0);
+  if (!ativos.length) return [];
+
+  const agora = new Date();
+  const diaHoje = agora.getDate();
+  const vendas = [];
+
+  for (let dia = 1; dia <= diaHoje; dia++) {
+    const qtdVendasNoDia = 2 + Math.floor(Math.random() * 6);
+    for (let i = 0; i < qtdVendasNoDia; i++) {
+      const horasPossiveis = Math.random() < 0.65 ? horariosPico : horariosNormais;
+      const hora = horasPossiveis[Math.floor(Math.random() * horasPossiveis.length)];
+      const minuto = Math.floor(Math.random() * 60);
+      const dataVenda = new Date(agora.getFullYear(), agora.getMonth(), dia, hora, minuto, 0, 0);
+      if (dataVenda.getTime() > agora.getTime()) continue;
+
+      const qtdItens = 1 + Math.floor(Math.random() * 3);
+      const itens = [];
+      let subtotal = 0;
+      for (let j = 0; j < qtdItens; j++) {
+        const produto = ativos[Math.floor(Math.random() * ativos.length)];
+        const qtd = Math.random() < 0.22 ? 2 : 1;
+        const preco = Number(produto.preco) || 0;
+        itens.push({ nome: produto.nome, preco, qtd, docId: String(produto.id) });
+        subtotal += preco * qtd;
+      }
+      subtotal = Math.round(subtotal * 100) / 100;
+      const desconto = Math.random() < 0.12 ? Math.round(subtotal * 0.1 * 100) / 100 : 0;
+      const total = Math.max(0, Math.round((subtotal - desconto) * 100) / 100);
+      const forma = formasPeso[Math.floor(Math.random() * formasPeso.length)];
+      const cliente = nomesClientes[Math.floor(Math.random() * nomesClientes.length)];
+      const dataFechada = new Date(dataVenda);
+
+      vendas.push({
+        itens, subtotal, desconto, total,
+        pagamentos: [{ forma, valor: total }],
+        pagamento: PAG_LABEL_SEED[forma] || forma,
+        cliente: cliente || null,
+        cupom: null,
+        criadoEm: { __mockTimestamp: true, toDate: () => dataFechada, valueOf: () => dataFechada.getTime() }
+      });
+    }
+  }
+  return vendas;
+}
+
 function criarBancoSimulado() {
   const colecoes = { produtos: new Map(), categorias: new Map(), cupons: new Map(), vendas: new Map(), configuracoes: new Map() };
 
@@ -885,6 +984,7 @@ function criarBancoSimulado() {
   (nichoData.categorias || []).filter(c => c.id !== "all").forEach(c => colecoes.categorias.set(c.id, { ...c }));
   (nichoData.cupons || []).forEach((c, i) => colecoes.cupons.set(String(i), { ...c }));
   colecoes.configuracoes.set("geral", { ...CONFIG_PADRAO, ...(nichoData.config || {}) });
+  _gerarVendasSimuladas(nichoData.produtos || []).forEach((venda, idx) => colecoes.vendas.set("seed_" + idx, venda));
 
   function docRef(colecaoNome, id) {
     return {
@@ -1005,7 +1105,10 @@ let _cropperInstance = null;
 let _cropCallback = null;
 
 // ── INIT ──────────────────────────────────────────────────────────────────
-async function inicializar() { await Promise.all([carregarCategorias(), carregarProdutos(), carregarCupons(), carregarConfiguracoes(), carregarVendasHoje()]); }
+async function inicializar() {
+  await Promise.all([carregarCategorias(), carregarProdutos(), carregarCupons(), carregarConfiguracoes(), carregarVendasHoje()]);
+  await carregarInicio();
+}
 
 // ── TABS ──────────────────────────────────────────────────────────────────
 function mudarTab(tab, btn) {
@@ -1013,12 +1116,78 @@ function mudarTab(tab, btn) {
   document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
   btn.classList.add("active");
   document.getElementById("tab-" + tab).classList.add("active");
+  if (tab === "inicio") carregarInicio();
   if (tab === "pdv") renderPdvGrid();
   if (tab === "relatorio") {
     const mesInput = document.getElementById("relatorio-mes");
     if (!mesInput.value) mesInput.value = mesAtualStr();
     carregarRelatorio();
   }
+}
+
+// Vai para outra aba a partir de um atalho (ex.: botões do Início), sem precisar
+// clicar no botão da barra lateral.
+function irParaTab(tab) {
+  const btn = document.querySelector('.side-btn[onclick*="' + tab + '"]');
+  if (btn) mudarTab(tab, btn);
+}
+
+// ── INÍCIO (resumo do dia) ──────────────────────────────────────────────
+async function carregarInicio() {
+  try {
+    const inicioMes = new Date(); inicioMes.setDate(1); inicioMes.setHours(0, 0, 0, 0);
+    const fimMes = new Date(inicioMes); fimMes.setMonth(fimMes.getMonth() + 1);
+    const snap = await db.collection("vendas")
+      .where("criadoEm", ">=", inicioMes)
+      .where("criadoEm", "<", fimMes)
+      .orderBy("criadoEm", "desc")
+      .get();
+    renderInicio(snap.docs.map(d => ({ docId: d.id, ...d.data() })));
+  } catch (e) {
+    renderInicio([]);
+  }
+}
+
+function renderInicio(vendasMes) {
+  const inicioHoje = new Date(); inicioHoje.setHours(0, 0, 0, 0);
+  const vendasDeHoje = vendasMes
+    .filter(v => _valorComparavel(v.criadoEm) >= inicioHoje.getTime())
+    .sort((a, b) => _valorComparavel(b.criadoEm) - _valorComparavel(a.criadoEm));
+
+  const totalHoje  = vendasDeHoje.reduce((s, v) => s + Number(v.total || 0), 0);
+  const totalMes   = vendasMes.reduce((s, v) => s + Number(v.total || 0), 0);
+  const ticketHoje = vendasDeHoje.length ? totalHoje / vendasDeHoje.length : 0;
+
+  document.getElementById("inicio-stat-vendido").textContent = "R$ " + totalHoje.toFixed(2).replace(".", ",");
+  document.getElementById("inicio-stat-pedidos").textContent = vendasDeHoje.length;
+  document.getElementById("inicio-stat-ticket").textContent  = "R$ " + ticketHoje.toFixed(2).replace(".", ",");
+  document.getElementById("inicio-stat-mes").textContent     = "R$ " + totalMes.toFixed(2).replace(".", ",");
+
+  const hora = new Date().getHours();
+  const saudacaoTexto = hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
+  document.getElementById("inicio-saudacao").textContent = `${saudacaoTexto}! 👋`;
+  document.getElementById("inicio-subtitulo").textContent = `Aqui está o resumo de hoje em ${_nomeLojaAtual}.`;
+
+  const estoqueEl = document.getElementById("inicio-estoque-baixo");
+  const baixos = (todosProdutos || [])
+    .filter(p => p.ativo !== false && p.estoque !== undefined && p.estoque !== null && Number(p.estoque) <= 3)
+    .sort((a, b) => Number(a.estoque) - Number(b.estoque));
+  estoqueEl.innerHTML = baixos.length
+    ? baixos.map(p => {
+        const esgotado = Number(p.estoque) <= 0;
+        return `<div class="inicio-linha"><span class="inicio-linha-principal">${p.nome}</span><span class="badge ${esgotado ? "badge-inativo" : "badge-destaque"}">${esgotado ? "Esgotado" : p.estoque + " un."}</span></div>`;
+      }).join("")
+    : `<div class="empty-state"><i class="fa-solid fa-circle-check"></i><p>Nenhum produto com estoque baixo.</p></div>`;
+
+  const ultimasEl = document.getElementById("inicio-ultimas-vendas");
+  ultimasEl.innerHTML = vendasDeHoje.length
+    ? vendasDeHoje.slice(0, 6).map(v => {
+        const data = (v.criadoEm && typeof v.criadoEm.toDate === "function") ? v.criadoEm.toDate() : new Date();
+        const horaStr = data.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        const qtdItens = Array.isArray(v.itens) ? v.itens.reduce((s, i) => s + Number(i.qtd || 1), 0) : 0;
+        return `<div class="inicio-linha"><span class="inicio-linha-principal">${horaStr} — ${v.cliente || "Cliente balcão"}</span><span class="inicio-linha-secundaria">${qtdItens} item(ns) · R$ ${Number(v.total || 0).toFixed(2).replace(".", ",")}</span></div>`;
+      }).join("")
+    : `<div class="empty-state"><i class="fa-solid fa-store-slash"></i><p>Nenhuma venda registrada hoje ainda.</p></div>`;
 }
 
 function mesAtualStr() {
