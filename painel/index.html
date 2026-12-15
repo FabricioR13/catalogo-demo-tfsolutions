@@ -1466,7 +1466,7 @@
           <label>PIX para o cliente pagar <small style="color:var(--muted)">(vai na mensagem de "Em preparo" quando o pagamento é PIX — com link para copiar o código com o valor já preenchido ou ler o QR Code)</small></label>
           <div class="pix-grid">
             <label>Chave PIX<input type="text" id="config-pix-chave" placeholder="CNPJ, e-mail, telefone ou chave aleatória"></label>
-            <label>Nome do recebedor <small style="color:var(--muted)">(igual ao do banco)</small><input type="text" id="config-pix-nome" maxlength="60" placeholder="Ex: Alef Nicolini"></label>
+            <label>Nome do recebedor <small style="color:var(--muted)">(igual ao do banco)</small><input type="text" id="config-pix-nome" maxlength="60" placeholder="Ex: Maria da Silva"></label>
             <label>Banco <small style="color:var(--muted)">(o cliente vê para conferir)</small><input type="text" id="config-pix-banco" maxlength="40" placeholder="Ex: Nubank"></label>
             <label>Cidade da conta<input type="text" id="config-pix-cidade" maxlength="40" placeholder="Cachoeirinha"></label>
           </div>
@@ -2313,21 +2313,12 @@
 <div id="toast"></div>
 
 <script src="../nichos.js"></script>
-<script src="dados-demo.js?v=20261215a"></script>
+<script src="dados-demo.js?v=20261215d"></script>
 <script src="firebase-demo.js?v=20261215a"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js" onerror="console.warn('Cropper.js não carregou — o recorte manual fica indisponível e o sistema usa o recorte automático central como alternativa.')"></script>
 
 <script>
-const firebaseConfig = {
-  // Projeto Firebase do Mamona's Açaí (reaproveitado do antigo "candidos-calcados", renomeado para mamonas-acai)
-  // ATENÇÃO: não usar "mamonas-acai" (ID antigo, é da Olimpo) nem "acai-da-bru" (é da Bruna).
-  apiKey: "AIzaSyCBV_DiRY2dO3wH2Irf2M0uuRsdspVvvjo",
-  authDomain: "candidos-calcados.firebaseapp.com",
-  projectId: "candidos-calcados",
-  storageBucket: "candidos-calcados.firebasestorage.app",
-  messagingSenderId: "157510764351",
-  appId: "1:157510764351:web:0391eb99f95e14ae94b58a"
-};
+const firebaseConfig = { projectId: "demonstracao-tf" }; // demonstração: o Firebase é simulado em firebase-demo.js, sem projeto real
 
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
@@ -2448,7 +2439,7 @@ let _cropperInstance = null;
 let _cropCallback = null;
 
 // ── PEDIDOS (Fase 1 do plano Gestão) ───────────────────────────────────────
-// Os pedidos que a loja grava em "pedidos" aparecem aqui em tempo real. A Bruna avança
+// Os pedidos que a loja grava em "pedidos" aparecem aqui em tempo real. A dona da loja avança
 // as etapas (Recebido → Em preparo → Saiu para entrega → Entregue) e, a cada etapa, o
 // painel abre o WhatsApp do cliente com a mensagem pronta.
 const ETAPAS = {
@@ -7366,7 +7357,7 @@ function renderRelatorioGraficoPagamento() {
 // ── CONFIGURAÇÕES ─────────────────────────────────────────────────────────
 const CONFIG_PADRAO = {
   nomeLoja: "Sua loja",
-  whatsapp: "5551997619270",
+  whatsapp: "5551999999999",
   retiradaDias: [0,1,2,3,4,5,6],
   retiradaHoraInicio: "08:00",
   retiradaHoraFim: "18:00",
@@ -7407,9 +7398,9 @@ const CONFIG_PADRAO = {
   entregaDisponivel: true,
   retiradaDisponivel: false, // o Mamona's só faz entrega (dez/2026)
   sobreNome: "Sua loja",
-  sobreTexto: "Açaí Polpa Norte e Premium, crepes, sorvete e milkshake, tudo montado do seu jeito. Siga a gente no Instagram e fique de olho nas novidades!",
+  sobreTexto: "Conheça a nossa loja e siga a gente no Instagram para ficar de olho nas novidades!",
   sobreFoto: "assets/logo.jpg",
-  sobreLink: "https://www.instagram.com/mamonas_acai_/"
+  sobreLink: "https://www.instagram.com/tf.solutions.sites/"
 };
 
 function alternarDegradeHero() {

@@ -122,7 +122,7 @@
         db.pedidos["ped" + (++nPed)] = {
           numero: numeroDia, codigo: codigo(), dia: iso(quando), criadoEm: quando, origem: "site",
           tipo: entrega ? "entrega" : "retirada", bairro: entrega ? bairro : "", cliente: nome,
-          telefone: "5551999" + String(100000 + Math.floor(sorte() * 899999)),
+          telefone: "5551999999999", // número fictício: a demonstração nunca usa telefone de verdade
           endereco: entrega ? { rua: um(RUAS), numero: String(10 + Math.floor(sorte() * 900)), bairro, cep: "94900-000" } : null,
           observacoes: sorte() < 0.15 ? "Sem cebola, por favor." : "", talher: false, troco: "",
           pagamento: um(["Pix", "Pix", "Cartão de crédito", "Cartão de débito", "Dinheiro"]),
