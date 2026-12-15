@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo de temas de festa · Demonstração TF Solutions</title>
+<style>
+  :root { --roxo: #7c3aed; --rosa: #db2777; --ciano: #06b6d4; --texto: #1d1830; --apagado: #625c78; --linha: #ebe6f3; --fundo: #faf8fd; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--texto); background: var(--fundo); }
+  .faixa-demo { background: #15122b; color: #fff; font-size: 13px; padding: 8px 16px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; text-align: center; }
+  .faixa-demo b { background: linear-gradient(90deg, var(--ciano), var(--roxo), var(--rosa)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .faixa-demo a { color: #fff; opacity: .85; }
+  .topo { max-width: 1120px; margin: 0 auto; padding: 22px 18px 6px; display: flex; gap: 14px; align-items: center; }
+  .selo { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; font-weight: 800; background: linear-gradient(135deg, var(--ciano), var(--roxo), var(--rosa)); flex: none; }
+  .topo h1 { margin: 0; font-size: 21px; }
+  .topo p { margin: 2px 0 0; color: var(--apagado); font-size: 14px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 18px; }
+  .como { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0 18px; }
+  .como div { background: #fff; border: 1px solid var(--linha); border-radius: 16px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; font-size: 14px; }
+  .como b { width: 28px; height: 28px; border-radius: 99px; flex: none; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--roxo), var(--rosa)); }
+  .busca { position: sticky; top: 0; z-index: 5; background: rgba(250,248,253,.94); backdrop-filter: blur(6px); padding: 10px 0; }
+  .busca input { width: 100%; font: inherit; border: 1px solid var(--linha); border-radius: 14px; padding: 12px 14px 12px 40px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23625c78' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E") 14px 50% no-repeat; }
+  .cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 6px 0 18px; }
+  .cat { font: inherit; border: 2px solid transparent; border-radius: 18px; padding: 14px 10px; cursor: pointer; display: grid; gap: 6px; justify-items: center; font-weight: 700; color: var(--texto); background: #fff; box-shadow: 0 6px 20px -14px rgba(60,30,120,.5); }
+  .cat span { font-size: 26px; }
+  .cat[aria-pressed="true"] { border-color: var(--roxo); background: #f4eeff; }
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; padding-bottom: 30px; }
+  .tema { background: #fff; border: 1px solid var(--linha); border-radius: 20px; overflow: hidden; cursor: pointer; text-align: left; font: inherit; color: inherit; padding: 0; display: grid; }
+  .tema:hover { box-shadow: 0 14px 40px -24px rgba(60,30,120,.55); }
+  .tema svg { display: block; width: 100%; height: auto; }
+  .tema div { padding: 12px 14px 14px; display: grid; gap: 2px; }
+  .tema strong { font-size: 16px; }
+  .tema small { color: var(--apagado); }
+  .vazio { color: var(--apagado); padding: 20px 0 40px; }
+  .ilustrativa { font-size: 11px; color: var(--apagado); }
+  /* página do tema */
+  .fundo { position: fixed; inset: 0; background: rgba(20,14,40,.55); z-index: 20; display: none; align-items: flex-end; justify-content: center; }
+  .fundo.aberto { display: flex; }
+  .ficha { background: #fff; width: min(980px, 100%); max-height: 94vh; overflow: auto; border-radius: 24px 24px 0 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  @media (min-width: 861px) { .fundo { align-items: center; } .ficha { border-radius: 24px; } }
+  .ficha .foto { background: #f4f0fa; padding: 16px; position: relative; }
+  .ficha .foto svg { width: 100%; height: auto; display: block; border-radius: 16px; }
+  .fechar { position: absolute; top: 12px; left: 12px; width: 38px; height: 38px; border-radius: 99px; border: 0; background: rgba(255,255,255,.95); font-size: 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+  .ficha .info { padding: 20px; display: grid; gap: 14px; align-content: start; }
+  .ficha h2 { margin: 0; font-size: 22px; }
+  .ficha h3 { margin: 0 0 8px; font-size: 14px; color: var(--apagado); text-transform: uppercase; letter-spacing: .06em; }
+  .kits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .kit { font: inherit; font-size: 13px; font-weight: 700; border: 1px solid var(--linha); background: #fff; border-radius: 12px; padding: 9px 4px; cursor: pointer; display: grid; gap: 2px; }
+  .kit small { font-weight: 500; color: var(--apagado); font-size: 11.5px; }
+  .kit[aria-pressed="true"] { border-color: var(--roxo); background: #f4eeff; }
+  .itens { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13.5px; }
+  .itens li::before { content: "✓ "; color: var(--roxo); font-weight: 800; }
+  .modo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .modo button { font: inherit; font-size: 13.5px; text-align: left; border: 1px solid var(--linha); background: #fff; border-radius: 12px; padding: 10px; cursor: pointer; display: grid; gap: 2px; }
+  .modo button small { color: var(--apagado); }
+  .modo button[aria-pressed="true"] { border-color: var(--roxo); background: #f4eeff; }
+  .adic { display: grid; gap: 8px; }
+  .adic label { display: flex; gap: 10px; align-items: center; font-size: 14px; border: 1px solid var(--linha); border-radius: 12px; padding: 9px 10px; cursor: pointer; }
+  .adic input[type=checkbox] { accent-color: var(--roxo); width: 18px; height: 18px; }
+  .adic span { flex: 1; }
+  .adic small { color: var(--apagado); }
+  .adic input[type=number] { width: 64px; font: inherit; border: 1px solid var(--linha); border-radius: 8px; padding: 4px 6px; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--linha); padding-top: 12px; }
+  .total b { font-size: 26px; }
+  .acoes { display: grid; gap: 8px; position: sticky; bottom: 0; background: #fff; padding-bottom: 6px; }
+  .btn { font: inherit; font-weight: 800; border: 0; border-radius: 14px; padding: 14px; cursor: pointer; text-align: center; text-decoration: none; color: #fff; background: #16a34a; }
+  .btn.leve { background: #fff; color: var(--texto); border: 1px solid var(--linha); font-weight: 700; padding: 10px; }
+  .dono { margin: 10px auto 40px; }
+  .dono > div { background: #15122b; color: #fff; border-radius: 22px; padding: 22px; display: grid; gap: 14px; }
+  .dono h2 { margin: 0; font-size: 18px; }
+  .dono ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 18px; }
+  .dono li { font-size: 14px; color: #d8d4ea; padding-left: 22px; position: relative; }
+  .dono li::before { content: "✓"; position: absolute; left: 0; color: var(--ciano); font-weight: 800; }
+  .dono a { justify-self: start; background: linear-gradient(90deg, var(--roxo), var(--rosa)); }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #15122b; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .2s; z-index: 30; pointer-events: none; }
+  .toast.ver { opacity: 1; }
+  @media (max-width: 860px) {
+    .ficha { grid-template-columns: 1fr; }
+    .como { grid-template-columns: 1fr; }
+    .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="faixa-demo"><span><b>Demonstração TF Solutions</b> · catálogo de temas de festa com preços e imagens ilustrativas</span><a href="https://www.tfsolutions.com.br" target="_blank" rel="noopener">Conhecer a TF</a></div>
+<div class="topo"><div class="selo">TF</div><div><h1>Temas para a sua festa</h1><p>Escolha o tema, monte o kit e receba o orçamento no WhatsApp.</p></div></div>
+
+<div class="wrap">
+  <div class="como">
+    <div><b>1</b>Escolha o tema da festa</div>
+    <div><b>2</b>Monte o kit: Bronze, Prata, Ouro ou Diamante</div>
+    <div><b>3</b>Toque em “Quero esse tema” e fale com a gente</div>
+  </div>
+  <div class="busca"><input type="search" id="busca" placeholder="Buscar tema: safari, fundo do mar, futebol…" aria-label="Buscar tema"></div>
+  <div class="cats" id="cats"></div>
+  <div class="grade" id="grade"></div>
+</div>
+
+<section class="wrap dono">
+  <div>
+    <h2>Para quem trabalha com festas, decoração e locação</h2>
+    <ul>
+      <li>A cliente monta o kit sozinha e já chega no WhatsApp com tema, kit, adicionais e total</li>
+      <li>Cada tema tem link próprio para mandar nos grupos e nos stories</li>
+      <li>Todo “Quero esse tema” fica salvo no painel, com o tema mais pedido do mês</li>
+      <li>Agenda de eventos com retirada, devolução, montagem e quanto falta receber</li>
+      <li>Aviso quando a mesma peça está marcada em duas festas</li>
+      <li>Post do tema pronto para o feed e os stories, com as datas livres</li>
+    </ul>
+    <a class="btn" href="https://wa.me/5551982165186?text=Ol%C3%A1!%20Testei%20o%20cat%C3%A1logo%20de%20temas%20da%20TF%20Solutions%20e%20quero%20um%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Quero um catálogo de temas</a>
+  </div>
+</section>
+
+<div class="fundo" id="fundo" role="dialog" aria-modal="true" aria-labelledby="tituloTema">
+  <div class="ficha" id="ficha"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const ZAP = "5551982165186";
+const CATS = [
+  { id: "todos", nome: "Todos", ico: "🎉" },
+  { id: "infantil", nome: "Infantil", ico: "🧸" },
+  { id: "cha", nome: "Chá de bebê", ico: "🍼" },
+  { id: "adulto", nome: "Adulto", ico: "🥂" },
+];
+// cores: fundo do painel, balões (3), mesa, detalhe
+const TEMAS = [
+  { id: "safari", nome: "Safari", cat: "infantil", ico: "leao", c: ["#f3ead7", "#7a9a3d", "#d9a45b", "#f6e3b0", "#8b5e34", "#5b6b2e"] },
+  { id: "fundo-do-mar", nome: "Fundo do mar", cat: "infantil", ico: "peixe", c: ["#d8f1f6", "#1f8fb5", "#4cc9d6", "#ff8f70", "#f2f7fa", "#0f5f7a"] },
+  { id: "jardim-encantado", nome: "Jardim encantado", cat: "infantil", ico: "flor", c: ["#fbe6ef", "#e77aa5", "#b79ae8", "#9ccf8a", "#fff7fb", "#7a3d63"] },
+  { id: "astronauta", nome: "Astronauta", cat: "infantil", ico: "planeta", c: ["#1d2550", "#3b4fb8", "#8a5cf6", "#ffd166", "#eef0ff", "#ffd166"] },
+  { id: "circo", nome: "Circo", cat: "infantil", ico: "estrela", c: ["#fff3e0", "#e63946", "#ffb703", "#ffffff", "#fff8ee", "#b5222f"] },
+  { id: "futebol", nome: "Futebol", cat: "infantil", ico: "bola", c: ["#e3f3e5", "#1b8a3c", "#ffffff", "#1d1d1d", "#f4fbf5", "#14612b"] },
+  { id: "cha-revelacao", nome: "Chá revelação", cat: "cha", ico: "coracao", c: ["#fdf0f5", "#f3a6c3", "#9fc9f2", "#ffffff", "#fffafc", "#c45c85"] },
+  { id: "ursinho-baby", nome: "Ursinho baby", cat: "cha", ico: "urso", c: ["#f5ede3", "#c9a27a", "#efe2cf", "#ffffff", "#fffaf3", "#8b6a4a"] },
+  { id: "boho", nome: "Boho terracota", cat: "adulto", ico: "arco", c: ["#f6ebe1", "#c8693f", "#e2b48a", "#8a9a5b", "#fffaf4", "#9c4a2a"] },
+  { id: "formatura", nome: "Formatura", cat: "adulto", ico: "capelo", c: ["#1b1b1f", "#c9a54c", "#2b2b31", "#f3e3b5", "#f7f3e8", "#c9a54c"] },
+];
+const KITS = [
+  { id: "bronze", nome: "Bronze", preco: 190, itens: ["Painel redondo do tema", "Mesa principal", "Arco simples de balões", "2 bandejas"] },
+  { id: "prata", nome: "Prata", preco: 290, itens: ["Tudo do Bronze", "Trio de mesas cilíndricas", "Arco de balões médio", "Bolo fake e 4 bandejas"] },
+  { id: "ouro", nome: "Ouro", preco: 430, itens: ["Tudo do Prata", "Painel duplo com tecido", "Arco de balões completo", "Arranjos e plantas"] },
+  { id: "diamante", nome: "Diamante", preco: 650, itens: ["Tudo do Ouro", "Arco desconstruído grande", "Tapete e luzes", "Mobiliário especial e letreiro"] },
+];
+const MONTAGEM = 140;
+const ADICIONAIS = [
+  { id: "led", nome: "Número de LED", preco: 45 },
+  { id: "escadinha", nome: "Escadinha de lembrancinhas", preco: 30 },
+  { id: "lembr", nome: "Lembrancinhas", preco: 6.5, qtd: true },
+  { id: "convite", nome: "Convite digital do tema", preco: 35 },
+];
+const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ---------- ilustração do tema (muda com o kit) ----------
+function icone(tipo, cx, cy, r, cor, cor2) {
+  switch (tipo) {
+    case "leao": return `<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="${cor2}"/>${[...Array(12)].map((_, i) => { const a = i / 12 * Math.PI * 2; return `<circle cx="${cx + Math.cos(a) * r * .8}" cy="${cy + Math.sin(a) * r * .8}" r="${r * .32}" fill="${cor2}"/>`; }).join("")}<circle cx="${cx}" cy="${cy}" r="${r * .62}" fill="${cor}"/><circle cx="${cx - r * .22}" cy="${cy - r * .1}" r="${r * .07}" fill="#3a2a1a"/><circle cx="${cx + r * .22}" cy="${cy - r * .1}" r="${r * .07}" fill="#3a2a1a"/><path d="M${cx - r * .12} ${cy + r * .14} h${r * .24} l-${r * .12} ${r * .14}z" fill="#3a2a1a"/></g>`;
+    case "peixe": return `<g><ellipse cx="${cx - r * .1}" cy="${cy}" rx="${r * .7}" ry="${r * .45}" fill="${cor}"/><path d="M${cx + r * .5} ${cy} l${r * .45} -${r * .38} v${r * .76}z" fill="${cor}"/><circle cx="${cx - r * .42}" cy="${cy - r * .08}" r="${r * .09}" fill="#fff"/><circle cx="${cx - r * .42}" cy="${cy - r * .08}" r="${r * .045}" fill="#123"/><circle cx="${cx + r * .1}" cy="${cy - r * .75}" r="${r * .09}" fill="none" stroke="#fff" stroke-width="3"/><circle cx="${cx + r * .3}" cy="${cy - r * .55}" r="${r * .06}" fill="none" stroke="#fff" stroke-width="3"/></g>`;
+    case "flor": return `<g>${[...Array(6)].map((_, i) => { const a = i / 6 * Math.PI * 2; return `<ellipse cx="${cx + Math.cos(a) * r * .45}" cy="${cy + Math.sin(a) * r * .45}" rx="${r * .32}" ry="${r * .22}" transform="rotate(${i * 60} ${cx + Math.cos(a) * r * .45} ${cy + Math.sin(a) * r * .45})" fill="${cor}"/>`; }).join("")}<circle cx="${cx}" cy="${cy}" r="${r * .26}" fill="${cor2}"/></g>`;
+    case "planeta": return `<g><circle cx="${cx}" cy="${cy}" r="${r * .5}" fill="${cor}"/><ellipse cx="${cx}" cy="${cy}" rx="${r * .9}" ry="${r * .24}" fill="none" stroke="${cor2}" stroke-width="${r * .1}" transform="rotate(-18 ${cx} ${cy})"/>${[[-.8, -.7], [.75, -.6], [.6, .75]].map(([x, y]) => `<circle cx="${cx + x * r}" cy="${cy + y * r}" r="${r * .06}" fill="#fff"/>`).join("")}</g>`;
+    case "estrela": { const p = [...Array(10)].map((_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .38 : r * .85; return `${cx + Math.cos(a) * rr},${cy + Math.sin(a) * rr}`; }).join(" "); return `<polygon points="${p}" fill="${cor}"/>`; }
+    case "bola": return `<g><circle cx="${cx}" cy="${cy}" r="${r * .7}" fill="#fff" stroke="#1d1d1d" stroke-width="4"/><polygon points="${[...Array(5)].map((_, i) => { const a = -Math.PI / 2 + i * Math.PI * 2 / 5; return `${cx + Math.cos(a) * r * .25},${cy + Math.sin(a) * r * .25}`; }).join(" ")}" fill="#1d1d1d"/></g>`;
+    case "coracao": return `<path d="M${cx} ${cy + r * .6} C ${cx - r * 1.1} ${cy - r * .1}, ${cx - r * .5} ${cy - r * .9}, ${cx} ${cy - r * .35} C ${cx + r * .5} ${cy - r * .9}, ${cx + r * 1.1} ${cy - r * .1}, ${cx} ${cy + r * .6}z" fill="${cor}"/><text x="${cx}" y="${cy + r * .12}" text-anchor="middle" font-size="${r * .55}" font-weight="800" fill="#fff" font-family="system-ui">?</text>`;
+    case "urso": return `<g><circle cx="${cx - r * .45}" cy="${cy - r * .45}" r="${r * .25}" fill="${cor}"/><circle cx="${cx + r * .45}" cy="${cy - r * .45}" r="${r * .25}" fill="${cor}"/><circle cx="${cx}" cy="${cy}" r="${r * .62}" fill="${cor}"/><ellipse cx="${cx}" cy="${cy + r * .2}" rx="${r * .28}" ry="${r * .2}" fill="#f6ead9"/><circle cx="${cx - r * .2}" cy="${cy - r * .1}" r="${r * .06}" fill="#3a2a1a"/><circle cx="${cx + r * .2}" cy="${cy - r * .1}" r="${r * .06}" fill="#3a2a1a"/><circle cx="${cx}" cy="${cy + r * .14}" r="${r * .07}" fill="#3a2a1a"/></g>`;
+    case "arco": return `<g fill="none" stroke-linecap="round">${[cor, cor2, "#8a9a5b"].map((c, i) => `<path d="M${cx - r * (.8 - i * .22)} ${cy + r * .4} A ${r * (.8 - i * .22)} ${r * (.8 - i * .22)} 0 0 1 ${cx + r * (.8 - i * .22)} ${cy + r * .4}" stroke="${c}" stroke-width="${r * .16}"/>`).join("")}</g>`;
+    case "capelo": return `<g><polygon points="${cx},${cy - r * .55} ${cx + r * .85},${cy - r * .15} ${cx},${cy + r * .25} ${cx - r * .85},${cy - r * .15}" fill="${cor2}"/><path d="M${cx - r * .45} ${cy + r * .05} v${r * .38} q${r * .45} ${r * .25} ${r * .9} 0 v-${r * .38}" fill="${cor2}"/><path d="M${cx + r * .6} ${cy - r * .05} v${r * .5}" stroke="${cor}" stroke-width="5"/><circle cx="${cx + r * .6}" cy="${cy + r * .5}" r="${r * .08}" fill="${cor}"/></g>`;
+  }
+  return "";
+}
+function balao(x, y, r, cor) { return `<g><circle cx="${x}" cy="${y}" r="${r}" fill="${cor}"/><circle cx="${x - r * .35}" cy="${y - r * .35}" r="${r * .22}" fill="#fff" opacity=".35"/></g>`; }
+function ilustracao(t, nivel) {
+  const [fundo, b1, b2, b3, mesa, det] = t.c, n = KITS.findIndex((k) => k.id === nivel) + 1;
+  const W = 400, H = 300, escuro = ["astronauta", "formatura"].includes(t.id);
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustração do tema ${esc(t.nome)}, kit ${esc(nivel)}">`;
+  s += `<rect width="${W}" height="${H}" fill="${escuro ? "#2a2440" : "#f7f3fb"}"/><rect y="${H * .78}" width="${W}" height="${H * .22}" fill="${escuro ? "#211c33" : "#ece5f2"}"/>`;
+  if (n >= 4) s += `<rect x="70" y="${H * .8}" width="260" height="34" rx="17" fill="${b3}" opacity=".55"/>`;
+  if (n >= 3) s += `<rect x="215" y="62" width="120" height="170" rx="60" fill="${b2}" opacity=".9"/>`;
+  s += `<circle cx="170" cy="130" r="86" fill="${fundo}" stroke="${det}" stroke-width="4"/>`;
+  s += icone(t.ico, 170, 104, 42, b1, det);
+  if (n >= 4) s += `<text x="170" y="196" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22" fill="${det}">Festa</text>`;
+  // arco de balões: quantidade cresce com o kit
+  const qtd = [13, 19, 28, 40][n - 1], cores = [b1, b2, b3];
+  for (let i = 0; i < qtd; i++) {
+    const a = Math.PI * (1.02 + (i / (qtd - 1)) * 0.96), rr = 102 + (i % 3) * 8;
+    s += balao(170 + Math.cos(a) * rr, 132 + Math.sin(a) * rr, [9, 12, 15][i % 3] * (n >= 3 ? 1 : 0.85), cores[i % 3]);
+  }
+  // mesas
+  if (n >= 2) { s += `<rect x="44" y="188" width="56" height="48" rx="6" fill="${mesa}" stroke="${det}" stroke-width="2"/><rect x="270" y="176" width="64" height="60" rx="6" fill="${mesa}" stroke="${det}" stroke-width="2"/>`; }
+  s += `<rect x="110" y="192" width="150" height="44" rx="8" fill="${mesa}" stroke="${det}" stroke-width="2"/>`;
+  // bolo e doces
+  s += `<rect x="160" y="160" width="40" height="32" rx="5" fill="${b2}"/><rect x="166" y="146" width="28" height="16" rx="4" fill="${b1}"/><rect x="178" y="136" width="4" height="10" fill="${det}"/>`;
+  const bandejas = [2, 4, 4, 6][n - 1];
+  for (let i = 0; i < bandejas; i++) { const x = i < 2 ? 122 + i * 22 : i < 4 ? 214 + (i - 2) * 22 : (i === 4 ? 56 : 284); const y = i < 4 ? 184 : 180; s += `<rect x="${x}" y="${y}" width="18" height="6" rx="3" fill="${det}" opacity=".7"/>${[0, 1, 2].map((k) => `<circle cx="${x + 4 + k * 5}" cy="${y - 3}" r="3" fill="${cores[k]}"/>`).join("")}`; }
+  if (n >= 3) s += `<g fill="#6f9a52"><ellipse cx="30" cy="226" rx="14" ry="26"/><ellipse cx="372" cy="222" rx="14" ry="28"/></g>`;
+  if (n >= 4) s += [...Array(14)].map((_, i) => `<circle cx="${30 + i * 26}" cy="20" r="3.5" fill="#ffe28a"/>`).join("") + `<path d="M18 16 Q200 44 382 16" stroke="#c9b98a" fill="none" stroke-width="1.5"/>`;
+  return s + `</svg>`;
+}
+
+// ---------- catálogo ----------
+let catAtual = "todos";
+function desenharCats() {
+  $("cats").innerHTML = CATS.map((c) => `<button type="button" class="cat" data-id="${c.id}" aria-pressed="${c.id === catAtual}"><span>${c.ico}</span>${c.nome}</button>`).join("");
+}
+$("cats").onclick = (e) => { const b = e.target.closest(".cat"); if (!b) return; catAtual = b.dataset.id; desenharCats(); desenharGrade(); };
+const precoMin = (t) => KITS[0].preco;
+function desenharGrade() {
+  const q = $("busca").value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const lista = TEMAS.filter((t) => (catAtual === "todos" || t.cat === catAtual) && t.nome.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(q));
+  $("grade").innerHTML = lista.length ? lista.map((t) => `<button type="button" class="tema" data-id="${t.id}">${ilustracao(t, "prata")}<div><strong>${esc(t.nome)}</strong><small>a partir de ${brl(precoMin(t))}</small><span class="ilustrativa">Imagem ilustrativa</span></div></button>`).join("")
+    : `<p class="vazio">Nenhum tema encontrado. Fale com a gente: criamos temas sob encomenda.</p>`;
+}
+$("grade").onclick = (e) => { const b = e.target.closest(".tema"); if (b) location.hash = "#tema/" + b.dataset.id; };
+$("busca").addEventListener("input", desenharGrade);
+
+// ---------- ficha do tema ----------
+let sel = null;
+function abrir(id) {
+  const t = TEMAS.find((x) => x.id === id); if (!t) return fechar(false);
+  sel = { t, kit: "prata", montagem: false, adic: {}, lembr: 20 };
+  desenharFicha(); $("fundo").classList.add("aberto"); document.body.style.overflow = "hidden";
+}
+function fechar(mudarHash = true) { $("fundo").classList.remove("aberto"); document.body.style.overflow = ""; if (mudarHash && location.hash) history.pushState("", "", location.pathname + location.search); }
+function total() {
+  const k = KITS.find((x) => x.id === sel.kit); let v = k.preco + (sel.montagem ? MONTAGEM : 0);
+  ADICIONAIS.forEach((a) => { if (sel.adic[a.id]) v += a.qtd ? a.preco * sel.lembr : a.preco; });
+  return v;
+}
+function desenharFicha() {
+  const { t } = sel, k = KITS.find((x) => x.id === sel.kit);
+  $("ficha").innerHTML = `
+    <div class="foto"><button class="fechar" type="button" aria-label="Voltar aos temas">←</button>${ilustracao(t, sel.kit)}<p class="ilustrativa" style="margin:8px 4px 0">Imagem ilustrativa do kit ${k.nome}. No catálogo real entram as fotos das suas montagens.</p></div>
+    <div class="info">
+      <div><h2 id="tituloTema">${esc(t.nome)}</h2><small style="color:var(--apagado)">${CATS.find((c) => c.id === t.cat).nome}</small></div>
+      <div><h3>Kit</h3><div class="kits">${KITS.map((x) => `<button type="button" class="kit" data-kit="${x.id}" aria-pressed="${x.id === sel.kit}">${x.nome}<small>${brl(x.preco)}</small></button>`).join("")}</div>
+        <ul class="itens">${k.itens.map((i) => `<li>${i}</li>`).join("")}</ul></div>
+      <div><h3>Como você prefere</h3><div class="modo">
+        <button type="button" data-modo="pegue" aria-pressed="${!sel.montagem}"><strong>Pegue e monte</strong><small>Você retira e devolve</small></button>
+        <button type="button" data-modo="montagem" aria-pressed="${sel.montagem}"><strong>Com montagem</strong><small>+ ${brl(MONTAGEM)}</small></button></div></div>
+      <div><h3>Adicionais</h3><div class="adic">${ADICIONAIS.map((a) => `<label><input type="checkbox" data-adic="${a.id}" ${sel.adic[a.id] ? "checked" : ""}><span>${a.nome} <small>${brl(a.preco)}${a.qtd ? " cada" : ""}</small></span>${a.qtd ? `<input type="number" min="10" step="5" value="${sel.lembr}" data-lembr aria-label="Quantidade de lembrancinhas">` : ""}</label>`).join("")}</div></div>
+      <div class="total"><span>Total estimado</span><b>${brl(total())}</b></div>
+      <div class="acoes"><a class="btn" id="quero" href="${linkZap()}" target="_blank" rel="noopener">Quero esse tema</a><button type="button" class="btn leve" id="copiar">Copiar link deste tema</button></div>
+    </div>`;
+}
+function linkZap() {
+  const { t } = sel, k = KITS.find((x) => x.id === sel.kit);
+  const ad = ADICIONAIS.filter((a) => sel.adic[a.id]).map((a) => `• ${a.nome}${a.qtd ? ` (${sel.lembr} un.)` : ""}`);
+  const ref = "TEMA-" + t.id.slice(0, 3).toUpperCase() + "-" + k.nome[0];
+  const txt = `Olá! Quero esse tema (demonstração da TF Solutions):\n\n🎈 ${t.nome}\nKit: ${k.nome}\n${sel.montagem ? "Com montagem" : "Pegue e monte"}${ad.length ? "\n\nAdicionais:\n" + ad.join("\n") : ""}\n\nTotal estimado: ${brl(total())}\nCódigo: ${ref}\n\nQual data vocês têm livre?`;
+  return `https://wa.me/${ZAP}?text=${encodeURIComponent(txt)}`;
+}
+$("ficha").addEventListener("click", (e) => {
+  const kb = e.target.closest("[data-kit]"), mb = e.target.closest("[data-modo]");
+  if (e.target.closest(".fechar")) return fechar();
+  if (kb) { sel.kit = kb.dataset.kit; desenharFicha(); }
+  else if (mb) { sel.montagem = mb.dataset.modo === "montagem"; desenharFicha(); }
+  else if (e.target.id === "copiar") {
+    const url = location.href.split("#")[0] + "#tema/" + sel.t.id;
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => aviso("Link copiado: é só colar no WhatsApp"), () => aviso(url));
+  }
+});
+$("ficha").addEventListener("change", (e) => {
+  if (e.target.dataset.adic) { sel.adic[e.target.dataset.adic] = e.target.checked; desenharFicha(); }
+  if ("lembr" in e.target.dataset) { sel.lembr = Math.max(10, parseInt(e.target.value, 10) || 10); sel.adic.lembr = true; desenharFicha(); }
+});
+$("fundo").addEventListener("click", (e) => { if (e.target.id === "fundo") fechar(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("fundo").classList.contains("aberto")) fechar(); });
+function aviso(t) { const el = $("toast"); el.textContent = t; el.classList.add("ver"); clearTimeout(aviso.t); aviso.t = setTimeout(() => el.classList.remove("ver"), 2400); }
+function rota() { const m = location.hash.match(/^#tema\/([\w-]+)/); if (m) abrir(m[1]); else fechar(false); }
+window.addEventListener("hashchange", rota);
+
+desenharCats(); desenharGrade(); rota();
+</script>
+</body>
+</html>
