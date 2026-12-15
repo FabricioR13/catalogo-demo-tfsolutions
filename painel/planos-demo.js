@@ -12,7 +12,7 @@
     produtos: ["prata", "Cadastre e edite produtos, fotos, preços e o que aparece na loja, direto do celular."],
     categorias: ["prata", "Organize a loja em categorias, com ícone ou foto em cada uma."],
     config: ["prata", "Nome, cores, logo, WhatsApp, entrega por bairro e horários da loja."],
-    pedidos: ["ouro", "Os pedidos do site chegam aqui na hora, com aviso sonoro. Você aceita, avisa o cliente a cada etapa e marca como pago."],
+    pedidos: ["prata", "Os pedidos do site chegam aqui na hora, com aviso sonoro. O que dá para fazer em cada pedido depende do plano (veja o quadro abaixo)."],
     disponivel: ["ouro", "Ligue e desligue sabores, complementos e adicionais que acabaram, sem tirar o produto da loja."],
     post: ["ouro", "Monta a imagem e o texto do dia para os grupos de WhatsApp e o status, com o link da loja."],
     cupons: ["ouro", "Crie cupons de desconto com valor mínimo e validade para divulgar."],
@@ -45,6 +45,14 @@
   .tf-cadeado p{margin:0;font-size:.85rem;opacity:.85}
   .tab-panel.tf-trancado > :not(.tf-cadeado){filter:grayscale(.6);opacity:.55;pointer-events:none;user-select:none}
   .tf-explica{margin:0 0 12px;font-size:.84rem;opacity:.8;display:flex;gap:8px;align-items:center}
+  .tf-ped-planos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+  .tf-ped-planos div{border:1px solid rgba(139,92,246,.35);border-radius:12px;padding:9px 11px;display:grid;gap:6px;align-content:start}
+  .tf-ped-planos div.nao{opacity:.5;border-style:dashed}
+  .tf-ped-planos p{margin:0;font-size:.8rem;line-height:1.4}.tf-ped-planos .tf-plano-tag{justify-self:start}
+  body.tf-p-prata .ped-acoes a.btn:not(.btn-motoboy), body.tf-p-prata .ped-acoes button[onclick^="imprimirPedido"], body.tf-p-prata #btn-impressora,
+  body.tf-p-prata .ped-fora .btn, body:not(.tf-p-diamante) .ped-pago, body:not(.tf-p-diamante) .btn-motoboy,
+  body:not(.tf-p-diamante) #tab-pedidos button[onclick="abrirNovoPedido()"]{display:none!important}
+  @media (max-width:860px){.tf-ped-planos{grid-template-columns:1fr}}
   @media (max-width:700px){#tf-demo-faixa{gap:6px 10px;padding:6px 8px;font-size:12px}#tf-demo-faixa .tf-longo{display:none}#tf-demo-faixa .tf-rotulo{display:none}#tf-demo-faixa a{font-size:11px}}
   `;
   document.head.appendChild(css);
@@ -76,7 +84,22 @@
       painel.prepend(e);
     });
   }
+  // o que cada plano faz dentro de Pedidos
+  const PEDIDOS = [
+    ["prata", "Ver os pedidos chegando ao vivo, com som, e mudar a etapa: recebido, em preparo, saiu, entregue."],
+    ["ouro", "Confirmar o pedido e avisar o cliente no WhatsApp a cada etapa, com a mensagem pronta (e a chave Pix), e imprimir a comanda na impressora térmica."],
+    ["diamante", "Marcar como pago (vai para o caixa e os relatórios), mandar o endereço para o motoboy e lançar pedidos que chegaram pelo WhatsApp ou telefone."],
+  ];
+  function quadroPedidos() {
+    const painel = document.getElementById("tab-pedidos"); if (!painel) return;
+    let q = painel.querySelector(".tf-ped-planos");
+    if (!q) { q = document.createElement("div"); q.className = "tf-ped-planos"; const ex = painel.querySelector(".tf-explica"); ex ? ex.after(q) : painel.prepend(q); }
+    q.innerHTML = PEDIDOS.map(([p, txt]) => `<div class="${ORDEM[p] <= ORDEM[plano] ? "tem" : "nao"}"><span class="tf-plano-tag ${p}" style="margin:0">${NOME[p]}</span><p>${ORDEM[p] > ORDEM[plano] ? "🔒 " : ""}${p === "prata" ? "" : "+ "}${txt}</p></div>`).join("");
+  }
   function aplicar() {
+    document.body.classList.remove("tf-p-prata", "tf-p-ouro", "tf-p-diamante");
+    document.body.classList.add("tf-p-" + plano);
+    quadroPedidos();
     document.querySelectorAll(".side-btn, .atalho").forEach((b) => { const f = FUNCOES[tabDe(b)]; b.classList.toggle("tf-bloq", !!f && ORDEM[f[0]] > ORDEM[plano]); });
     document.querySelectorAll(".tab-panel").forEach((painel) => {
       const t = painel.id.replace("tab-", ""), f = FUNCOES[t];
@@ -89,7 +112,14 @@
     });
   }
 
+  function travarMensagens() {
+    if (typeof window.avancarPedido !== "function" || window.avancarPedido.__tf) return;
+    const orig = window.avancarPedido;
+    window.avancarPedido = function (id, etapa, avisar) { return orig.call(this, id, etapa, plano === "prata" ? false : avisar); };
+    window.avancarPedido.__tf = true;
+  }
   function iniciar() {
+    travarMensagens();
     faixa(); etiquetas(); aplicar();
     if (window.NICHO_DEMO !== "acai") document.querySelectorAll('[data-modelo="acai"]').forEach((b) => b.remove());
     const pf = document.getElementById("post-frase"); if (pf) pf.placeholder = window.FRASE_POST_DEMO || pf.placeholder;
