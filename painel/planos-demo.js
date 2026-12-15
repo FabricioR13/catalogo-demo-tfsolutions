@@ -8,7 +8,7 @@
   const ORDEM = { prata: 1, ouro: 2, diamante: 3 };
   const NOME = { prata: "Prata", ouro: "Ouro", diamante: "Diamante" };
   const FUNCOES = {
-    inicio: ["prata", "Resumo do dia: quanto entrou, quanto saiu, a loja aberta ou fechada e os atalhos do dia a dia."],
+    inicio: ["prata", "Resumo do dia: a loja aberta ou fechada, a pausa de pedidos e os pedidos de hoje. No Ouro, a pausa ganha o aviso de muitos pedidos; no Diamante, entram o dinheiro do dia e do mês, o estoque acabando e a pausa com mensagem própria."],
     produtos: ["prata", "Cadastre e edite produtos, fotos, preços e o que aparece na loja, direto do celular."],
     categorias: ["prata", "Organize a loja em categorias, com ícone ou foto em cada uma."],
     config: ["prata", "Nome, cores, logo, WhatsApp, entrega por bairro e horários da loja."],
@@ -52,6 +52,11 @@
   body.tf-p-prata .ped-acoes a.btn:not(.btn-motoboy), body.tf-p-prata .ped-acoes button[onclick^="imprimirPedido"], body.tf-p-prata #btn-impressora,
   body.tf-p-prata .ped-fora .btn, body:not(.tf-p-diamante) .ped-pago, body:not(.tf-p-diamante) .btn-motoboy,
   body:not(.tf-p-diamante) #tab-pedidos button[onclick="abrirNovoPedido()"]{display:none!important}
+  body:not(.tf-p-diamante) #tab-inicio .ini-sub:has(+ .ini-cards), body:not(.tf-p-diamante) #tab-inicio .ini-cards,
+  body:not(.tf-p-diamante) #ini-mes, body:not(.tf-p-diamante) #ini-estoque, #tab-inicio .atalho.tf-bloq{display:none!important}
+  body.tf-p-prata .pausa-op:has(input[value="demanda"]), body:not(.tf-p-diamante) .pausa-op:has(input[value="encerrou"]),
+  body:not(.tf-p-diamante) .pausa-op:has(input[value="outro"]){display:none!important}
+  .tf-pausa-nota{margin:8px 0 0;font-size:.78rem;opacity:.8}
   @media (max-width:860px){.tf-ped-planos{grid-template-columns:1fr}}
   @media (max-width:700px){#tf-demo-faixa{gap:6px 10px;padding:6px 8px;font-size:12px}#tf-demo-faixa .tf-longo{display:none}#tf-demo-faixa .tf-rotulo{display:none}#tf-demo-faixa a{font-size:11px}}
   `;
@@ -100,6 +105,17 @@
     document.body.classList.remove("tf-p-prata", "tf-p-ouro", "tf-p-diamante");
     document.body.classList.add("tf-p-" + plano);
     quadroPedidos();
+    const op = document.getElementById("pausa-opcoes");
+    if (op) {
+      let n = document.querySelector(".tf-pausa-nota");
+      if (!n) { n = document.createElement("p"); n.className = "tf-pausa-nota"; op.after(n); }
+      n.innerHTML = { prata: '<span class="tf-plano-tag prata" style="margin:0">Prata</span> Pausa rápida. No Ouro entra o aviso "Muitos pedidos agora"; no Diamante, "Encerramos por hoje" e mensagem própria.',
+        ouro: '<span class="tf-plano-tag ouro" style="margin:0">Ouro</span> Pausa rápida e "Muitos pedidos agora". No Diamante entram "Encerramos por hoje" e mensagem própria.',
+        diamante: '<span class="tf-plano-tag diamante" style="margin:0">Diamante</span> Todas as opções de pausa, inclusive mensagem própria.' }[plano];
+      // se a opção marcada sumiu, volta para a pausa rápida
+      const marcada = op.querySelector('input[name="pausa-motivo"]:checked');
+      if (marcada && marcada.closest(".pausa-op").offsetParent === null) { op.querySelector('input[value="rapida"]').checked = true; if (typeof previaPausa === "function") previaPausa(); }
+    }
     document.querySelectorAll(".side-btn, .atalho").forEach((b) => { const f = FUNCOES[tabDe(b)]; b.classList.toggle("tf-bloq", !!f && ORDEM[f[0]] > ORDEM[plano]); });
     document.querySelectorAll(".tab-panel").forEach((painel) => {
       const t = painel.id.replace("tab-", ""), f = FUNCOES[t];
