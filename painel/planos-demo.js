@@ -11,7 +11,7 @@
     inicio: ["prata", "Resumo do dia: a loja aberta ou fechada, a pausa de pedidos e os pedidos de hoje. No Ouro, a pausa ganha o aviso de muitos pedidos; no Diamante, entram o dinheiro do dia e do mês, o estoque acabando e a pausa com mensagem própria."],
     produtos: ["prata", "Cadastre e edite produtos, fotos, preços e o que aparece na loja, direto do celular."],
     categorias: ["prata", "Organize a loja em categorias, com ícone ou foto em cada uma."],
-    config: ["prata", "Nome, cores, logo, WhatsApp, Pix e horário de funcionamento da loja. No Ouro entram entrega por bairro, retirada agendada e as mensagens para o cliente."],
+    config: ["prata", "Nome, cores, logo, WhatsApp, Pix, horário de funcionamento, taxa por bairro e retirada. No Ouro entram entrega grátis por rua, link de avaliação no Google, bloqueio de horário e as mensagens para o cliente."],
     pedidos: ["prata", "Os pedidos do site chegam aqui na hora, com aviso sonoro. O que dá para fazer em cada pedido depende do plano (veja o quadro abaixo)."],
     disponivel: ["ouro", "Ligue e desligue sabores, complementos e adicionais que acabaram, sem tirar o produto da loja."],
     post: ["ouro", "Monta a imagem e o texto do dia para os grupos de WhatsApp e o status, com o link da loja."],
@@ -59,6 +59,7 @@
   .atalho.tf-bloq{filter:grayscale(.7)}
   .atalho.tf-bloq::after{content:"🔒";position:absolute;top:6px;right:8px;font-size:.8rem}
   .tf-campo-bloq > :not(.tf-campo-aviso){opacity:.4;filter:grayscale(.7);pointer-events:none;user-select:none}
+  .tf-el-bloq{opacity:.4;filter:grayscale(.7);pointer-events:none;user-select:none}
   .tf-campo-aviso{display:flex;gap:8px;align-items:center;margin:0 0 6px;font-size:.78rem;opacity:.9}
   body.tf-p-prata .pausa-op:has(input[value="demanda"]), body:not(.tf-p-diamante) .pausa-op:has(input[value="encerrou"]),
   body:not(.tf-p-diamante) .pausa-op:has(input[value="outro"]){display:none!important}
@@ -107,19 +108,32 @@
     if (!q) { q = document.createElement("div"); q.className = "tf-ped-planos"; const ex = painel.querySelector(".tf-explica"); ex ? ex.after(q) : painel.prepend(q); }
     q.innerHTML = PEDIDOS.map(([p, txt]) => `<div class="${ORDEM[p] <= ORDEM[plano] ? "tem" : "nao"}"><span class="tf-plano-tag ${p}" style="margin:0">${NOME[p]}</span><p>${ORDEM[p] > ORDEM[plano] ? "🔒 " : ""}${p === "prata" ? "" : "+ "}${txt}</p></div>`).join("");
   }
-  const CONFIG_OURO = ["config-entrega-disponivel", "bairro-novo-nome", "config-google-review", "config-tempo-entrega",
-    "config-complemento-extra", "config-dia-0", "config-hora-inicio", "config-hora-fim", "config-intervalo", "config-pausa-inicio", "config-pausa-fim"];
+  // Configurações: o básico do catálogo fica em todos os planos (taxa por bairro, retirada com dias e horários,
+  // tempo de entrega, complemento extra). No Ouro entram: entrega grátis por rua, link de avaliação no Google,
+  // bloqueio de um horário do dia e as mensagens para o cliente.
+  const CAMPOS_OURO = ["config-entrega-gratis", "config-google-review"];   // só o campo (e o título dele)
   function camposConfig() {
+    const tranca = ORDEM.ouro > ORDEM[plano];
+    const aviso = '<span class="tf-plano-tag ouro" style="margin:0">Ouro</span><span>🔒 Entra a partir do plano Ouro</span>';
+    // grupos inteiros
     const grupos = new Set();
-    CONFIG_OURO.forEach((id) => { const g = document.getElementById(id)?.closest(".form-group"); if (g) grupos.add(g); });
-    const bloq = document.getElementById("config-pausa-inicio")?.closest(".form-group")?.previousElementSibling;
-    if (bloq && bloq.classList.contains("form-group")) grupos.add(bloq);
+    const bloq = document.getElementById("config-pausa-inicio")?.closest(".form-group.full") || document.getElementById("config-pausa-inicio")?.closest(".form-group")?.parentElement?.closest(".form-group");
+    if (bloq) grupos.add(bloq);
     const msgs = document.querySelector(".msgs-cliente"); if (msgs) grupos.add(msgs);
     grupos.forEach((g) => {
-      const tranca = ORDEM.ouro > ORDEM[plano];
       g.classList.toggle("tf-campo-bloq", tranca);
       let a = g.querySelector(":scope > .tf-campo-aviso");
-      if (tranca && !a) { a = document.createElement("div"); a.className = "tf-campo-aviso"; a.innerHTML = '<span class="tf-plano-tag ouro" style="margin:0">Ouro</span><span>🔒 Entra a partir do plano Ouro</span>'; g.prepend(a); }
+      if (tranca && !a) { a = document.createElement("div"); a.className = "tf-campo-aviso"; a.innerHTML = aviso; g.prepend(a); }
+      if (!tranca && a) a.remove();
+    });
+    // campos soltos dentro de um grupo liberado
+    CAMPOS_OURO.forEach((id) => {
+      const campo = document.getElementById(id); if (!campo) return;
+      const rotulo = campo.previousElementSibling && campo.previousElementSibling.tagName === "LABEL" ? campo.previousElementSibling : null;
+      [campo, rotulo].forEach((el) => el && el.classList.toggle("tf-el-bloq", tranca));
+      const ref = rotulo || campo;
+      let a = ref.previousElementSibling && ref.previousElementSibling.classList.contains("tf-campo-aviso") ? ref.previousElementSibling : null;
+      if (tranca && !a) { a = document.createElement("div"); a.className = "tf-campo-aviso"; a.style.marginTop = "12px"; a.innerHTML = aviso; ref.before(a); }
       if (!tranca && a) a.remove();
     });
   }
