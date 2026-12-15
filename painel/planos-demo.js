@@ -11,7 +11,7 @@
     inicio: ["prata", "Resumo do dia: a loja aberta ou fechada, a pausa de pedidos e os pedidos de hoje. No Ouro, a pausa ganha o aviso de muitos pedidos; no Diamante, entram o dinheiro do dia e do mês, o estoque acabando e a pausa com mensagem própria."],
     produtos: ["prata", "Cadastre e edite produtos, fotos, preços e o que aparece na loja, direto do celular."],
     categorias: ["prata", "Organize a loja em categorias, com ícone ou foto em cada uma."],
-    config: ["prata", "Nome, cores, logo, WhatsApp, entrega por bairro e horários da loja."],
+    config: ["prata", "Nome, cores, logo, WhatsApp e Pix da loja. No Ouro entram horário de funcionamento, entrega por bairro, retirada agendada e as mensagens para o cliente."],
     pedidos: ["prata", "Os pedidos do site chegam aqui na hora, com aviso sonoro. O que dá para fazer em cada pedido depende do plano (veja o quadro abaixo)."],
     disponivel: ["ouro", "Ligue e desligue sabores, complementos e adicionais que acabaram, sem tirar o produto da loja."],
     post: ["ouro", "Monta a imagem e o texto do dia para os grupos de WhatsApp e o status, com o link da loja."],
@@ -52,8 +52,14 @@
   body.tf-p-prata .ped-acoes a.btn:not(.btn-motoboy), body.tf-p-prata .ped-acoes button[onclick^="imprimirPedido"], body.tf-p-prata #btn-impressora,
   body.tf-p-prata .ped-fora .btn, body:not(.tf-p-diamante) .ped-pago, body:not(.tf-p-diamante) .btn-motoboy,
   body:not(.tf-p-diamante) #tab-pedidos button[onclick="abrirNovoPedido()"]{display:none!important}
-  body:not(.tf-p-diamante) #tab-inicio .ini-sub:has(+ .ini-cards), body:not(.tf-p-diamante) #tab-inicio .ini-cards,
-  body:not(.tf-p-diamante) #ini-mes, body:not(.tf-p-diamante) #ini-estoque, #tab-inicio .atalho.tf-bloq{display:none!important}
+  body:not(.tf-p-diamante) #tab-inicio .ini-cards, body:not(.tf-p-diamante) #ini-mes, body:not(.tf-p-diamante) #ini-estoque{opacity:.35;filter:grayscale(.8);pointer-events:none;user-select:none}
+  .tf-ini-aviso{display:none;margin:0 0 8px;font-size:.78rem;opacity:.85;align-items:center;gap:8px}
+  body:not(.tf-p-diamante) .tf-ini-aviso{display:flex}
+  .atalho{position:relative}
+  .atalho.tf-bloq{filter:grayscale(.7)}
+  .atalho.tf-bloq::after{content:"🔒";position:absolute;top:6px;right:8px;font-size:.8rem}
+  .tf-campo-bloq > :not(.tf-campo-aviso){opacity:.4;filter:grayscale(.7);pointer-events:none;user-select:none}
+  .tf-campo-aviso{display:flex;gap:8px;align-items:center;margin:0 0 6px;font-size:.78rem;opacity:.9}
   body.tf-p-prata .pausa-op:has(input[value="demanda"]), body:not(.tf-p-diamante) .pausa-op:has(input[value="encerrou"]),
   body:not(.tf-p-diamante) .pausa-op:has(input[value="outro"]){display:none!important}
   .tf-pausa-nota{margin:8px 0 0;font-size:.78rem;opacity:.8}
@@ -101,7 +107,30 @@
     if (!q) { q = document.createElement("div"); q.className = "tf-ped-planos"; const ex = painel.querySelector(".tf-explica"); ex ? ex.after(q) : painel.prepend(q); }
     q.innerHTML = PEDIDOS.map(([p, txt]) => `<div class="${ORDEM[p] <= ORDEM[plano] ? "tem" : "nao"}"><span class="tf-plano-tag ${p}" style="margin:0">${NOME[p]}</span><p>${ORDEM[p] > ORDEM[plano] ? "🔒 " : ""}${p === "prata" ? "" : "+ "}${txt}</p></div>`).join("");
   }
+  const CONFIG_OURO = ["config-horario-ativo", "config-entrega-disponivel", "bairro-novo-nome", "config-google-review", "config-tempo-entrega",
+    "config-complemento-extra", "config-dia-0", "config-hora-inicio", "config-hora-fim", "config-intervalo", "config-pausa-inicio", "config-pausa-fim"];
+  function camposConfig() {
+    const grupos = new Set();
+    CONFIG_OURO.forEach((id) => { const g = document.getElementById(id)?.closest(".form-group"); if (g) grupos.add(g); });
+    const bloq = document.getElementById("config-pausa-inicio")?.closest(".form-group")?.previousElementSibling;
+    if (bloq && bloq.classList.contains("form-group")) grupos.add(bloq);
+    const msgs = document.querySelector(".msgs-cliente"); if (msgs) grupos.add(msgs);
+    grupos.forEach((g) => {
+      const tranca = ORDEM.ouro > ORDEM[plano];
+      g.classList.toggle("tf-campo-bloq", tranca);
+      let a = g.querySelector(":scope > .tf-campo-aviso");
+      if (tranca && !a) { a = document.createElement("div"); a.className = "tf-campo-aviso"; a.innerHTML = '<span class="tf-plano-tag ouro" style="margin:0">Ouro</span><span>🔒 Entra a partir do plano Ouro</span>'; g.prepend(a); }
+      if (!tranca && a) a.remove();
+    });
+  }
+  function avisoInicio() {
+    const cards = document.querySelector("#tab-inicio .ini-cards"); if (!cards || document.querySelector(".tf-ini-aviso")) return;
+    const a = document.createElement("p"); a.className = "tf-ini-aviso";
+    a.innerHTML = '<span class="tf-plano-tag diamante" style="margin:0">Diamante</span><span>🔒 Quanto entrou, saiu e sobrou no dia e no mês, e o aviso de estoque</span>';
+    cards.before(a);
+  }
   function aplicar() {
+    camposConfig(); avisoInicio();
     document.body.classList.remove("tf-p-prata", "tf-p-ouro", "tf-p-diamante");
     document.body.classList.add("tf-p-" + plano);
     quadroPedidos();

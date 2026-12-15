@@ -154,6 +154,9 @@
         if (dia.getDay() === 6) db.caixa["cx" + dias + "e"] = { tipo: "saida", categoria: "Entregador / combustível", descricao: "Diárias do motoboy", valor: arred(120 + sorte() * 60), forma: "Dinheiro", origem: "manual", data: meio, criadoEm: meio };
       }
     }
+    // um gasto de hoje, para o "Saiu hoje" não ficar zerado
+    const gastoHoje = new Date(agora - 2 * 3600e3);
+    if (gastoHoje.getDate() === agora.getDate()) db.caixa.cxHoje = { tipo: "saida", categoria: "Compras para a loja", descricao: X.compras[0], valor: 86.4, forma: "PIX", origem: "manual", data: gastoHoje, criadoEm: gastoHoje };
     // ── estoque ──
     X.insumos.forEach(([nome, unidade, quantidade, minimo, grupo], i) => {
       db.estoque["est" + i] = { nome, unidade, quantidade, minimo, grupo, ingrediente: "", vinculos: [], porMl: false, criadoEm: new Date(agora - 20 * 864e5) };
