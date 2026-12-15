@@ -6861,11 +6861,13 @@ function renderClientesFieis() {
   pedidosSiteRelatorio.filter(p => p.status !== "cancelado").forEach(p => {
     const tel = String(p.telefone || "").replace(/\D/g, "");
     if (tel.length < 10) return;
-    const c = mapa.get(tel) || { tel, nome: "", pedidos: 0, total: 0, ultimo: 0 };
+    // demonstração: todos os telefones são o mesmo número fictício, então agrupa também pelo nome
+    const chave = tel + "|" + String(p.cliente || "").trim().toLowerCase();
+    const c = mapa.get(chave) || { tel, nome: "", pedidos: 0, total: 0, ultimo: 0 };
     c.pedidos++; c.total += Number(p.total || 0);
     const t = p.criadoEm?.toMillis ? p.criadoEm.toMillis() : 0;
     if (t >= c.ultimo) { c.ultimo = t; c.nome = p.cliente || c.nome; }
-    mapa.set(tel, c);
+    mapa.set(chave, c);
   });
   const lista = [...mapa.values()].sort((a, b) => b.pedidos - a.pedidos || b.total - a.total).slice(0, 15);
   if (!lista.length) { el.innerHTML = `<p class="ingr-vazio">Nenhum pedido com telefone neste mês ainda.</p>`; return; }
