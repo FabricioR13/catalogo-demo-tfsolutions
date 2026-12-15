@@ -11,7 +11,7 @@
     inicio: ["prata", "Resumo do dia: a loja aberta ou fechada, a pausa de pedidos e os pedidos de hoje. No Ouro, a pausa ganha o aviso de muitos pedidos; no Diamante, entram o dinheiro do dia e do mês, o estoque acabando e a pausa com mensagem própria."],
     produtos: ["prata", "Cadastre e edite produtos, fotos, preços e o que aparece na loja, direto do celular."],
     categorias: ["prata", "Organize a loja em categorias, com ícone ou foto em cada uma."],
-    config: ["prata", "Nome, cores, logo, WhatsApp e Pix da loja. No Ouro entram horário de funcionamento, entrega por bairro, retirada agendada e as mensagens para o cliente."],
+    config: ["prata", "Nome, cores, logo, WhatsApp, Pix e horário de funcionamento da loja. No Ouro entram entrega por bairro, retirada agendada e as mensagens para o cliente."],
     pedidos: ["prata", "Os pedidos do site chegam aqui na hora, com aviso sonoro. O que dá para fazer em cada pedido depende do plano (veja o quadro abaixo)."],
     disponivel: ["ouro", "Ligue e desligue sabores, complementos e adicionais que acabaram, sem tirar o produto da loja."],
     post: ["ouro", "Monta a imagem e o texto do dia para os grupos de WhatsApp e o status, com o link da loja."],
@@ -107,7 +107,7 @@
     if (!q) { q = document.createElement("div"); q.className = "tf-ped-planos"; const ex = painel.querySelector(".tf-explica"); ex ? ex.after(q) : painel.prepend(q); }
     q.innerHTML = PEDIDOS.map(([p, txt]) => `<div class="${ORDEM[p] <= ORDEM[plano] ? "tem" : "nao"}"><span class="tf-plano-tag ${p}" style="margin:0">${NOME[p]}</span><p>${ORDEM[p] > ORDEM[plano] ? "🔒 " : ""}${p === "prata" ? "" : "+ "}${txt}</p></div>`).join("");
   }
-  const CONFIG_OURO = ["config-horario-ativo", "config-entrega-disponivel", "bairro-novo-nome", "config-google-review", "config-tempo-entrega",
+  const CONFIG_OURO = ["config-entrega-disponivel", "bairro-novo-nome", "config-google-review", "config-tempo-entrega",
     "config-complemento-extra", "config-dia-0", "config-hora-inicio", "config-hora-fim", "config-intervalo", "config-pausa-inicio", "config-pausa-fim"];
   function camposConfig() {
     const grupos = new Set();
