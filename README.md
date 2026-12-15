@@ -18,3 +18,12 @@ O mesmo vale para o admin: `admin.html?nicho=acai` abre o painel já carregado c
 
 ---
 Projeto desenvolvido por **TF Solutions**.
+
+## Painel completo (pasta `painel/`)
+
+Desde dez/2026 o painel da demonstração é o mesmo painel completo dos clientes (base do Mamona's Açaí): Início com resumo do dia, Pedidos, PDV, Estoque, Ingredientes, Post do dia, Produtos, Categorias, Cupons, Painel do mês, Entradas e saídas, Relatório, Avaliações e Configurações.
+
+- `painel/firebase-demo.js` imita o Firebase (Firestore e login) na memória da aba: nada é gravado e tudo volta ao começo ao recarregar.
+- `painel/dados-demo.js` monta os dados de exemplo do nicho escolhido (`?nicho=`): produtos e categorias do `nichos.js`, 45 dias de pedidos, vendas no balcão, gastos, estoque e avaliações.
+- `painel/planos-demo.js` mostra o plano de cada função (Prata, Ouro, Diamante), o seletor "Ver como plano" e a troca de ramo.
+- `admin.html` só redireciona para `painel/`, para os links antigos continuarem funcionando.

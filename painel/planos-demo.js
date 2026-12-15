@@ -1,0 +1,103 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// PLANOS NA DEMONSTRAÇÃO — TF Solutions
+// Mostra em cada função do painel em qual plano ela entra (Prata, Ouro, Diamante)
+// e um seletor "Ver como plano…": as funções que não entram no plano escolhido
+// ficam com cadeado e uma explicação curta, sem esconder nada.
+// ─────────────────────────────────────────────────────────────────────────────
+(function () {
+  const ORDEM = { prata: 1, ouro: 2, diamante: 3 };
+  const NOME = { prata: "Prata", ouro: "Ouro", diamante: "Diamante" };
+  const FUNCOES = {
+    inicio: ["prata", "Resumo do dia: quanto entrou, quanto saiu, a loja aberta ou fechada e os atalhos do dia a dia."],
+    produtos: ["prata", "Cadastre e edite produtos, fotos, preços e o que aparece na loja, direto do celular."],
+    categorias: ["prata", "Organize a loja em categorias, com ícone ou foto em cada uma."],
+    config: ["prata", "Nome, cores, logo, WhatsApp, entrega por bairro e horários da loja."],
+    pedidos: ["ouro", "Os pedidos do site chegam aqui na hora, com aviso sonoro. Você aceita, avisa o cliente a cada etapa e marca como pago."],
+    disponivel: ["ouro", "Ligue e desligue sabores, complementos e adicionais que acabaram, sem tirar o produto da loja."],
+    post: ["ouro", "Monta a imagem e o texto do dia para os grupos de WhatsApp e o status, com o link da loja."],
+    cupons: ["ouro", "Crie cupons de desconto com valor mínimo e validade para divulgar."],
+    avaliacoes: ["ouro", "O cliente avalia o pedido por um link, e você escolhe quais avaliações aparecem na loja."],
+    pdv: ["diamante", "Venda no balcão com o mesmo cardápio do site, várias formas de pagamento e troco calculado."],
+    estoque: ["diamante", "Controle de estoque com aviso de item acabando, lista de compras e baixa automática a cada venda."],
+    painel: ["diamante", "Painel do mês: faturamento, ticket médio, lucro e comparação com o mês anterior."],
+    caixa: ["diamante", "Entradas e saídas do caixa: vendas entram sozinhas e você anota os gastos para saber quanto sobrou."],
+    relatorio: ["diamante", "Relatórios com gráficos: mais vendidos, horários de pico, formas de pagamento e clientes que mais compram."],
+  };
+  let plano = "diamante";
+
+  const css = document.createElement("style");
+  css.textContent = `
+  .tf-plano-tag{margin-left:auto;font-size:.62rem;font-weight:800;letter-spacing:.03em;padding:2px 7px;border-radius:99px;text-transform:uppercase;line-height:1.4}
+  .tf-plano-tag.prata{background:#e5e7eb;color:#374151}.tf-plano-tag.ouro{background:#fde68a;color:#78350f}.tf-plano-tag.diamante{background:#c7d2fe;color:#3730a3}
+  .side-btn{display:flex;align-items:center;gap:8px}
+  .side-btn.tf-bloq{opacity:.55}.side-btn.tf-bloq::after{content:"🔒";font-size:.75rem;margin-left:4px}
+  .atalho.tf-bloq{opacity:.55}
+  #tf-demo-faixa{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;padding:8px 12px;background:#15122b;color:#fff;font:600 13px Inter,system-ui,sans-serif}
+  #tf-demo-faixa b{background:linear-gradient(90deg,#22d3ee,#8b5cf6,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #tf-demo-faixa .tf-planos{display:inline-flex;gap:4px;background:rgba(255,255,255,.08);padding:3px;border-radius:99px}
+  #tf-demo-faixa button{font:inherit;font-size:12px;border:0;border-radius:99px;padding:5px 11px;cursor:pointer;background:transparent;color:#d8d4ea}
+  #tf-demo-faixa button[aria-pressed="true"]{background:#fff;color:#15122b}
+  #tf-demo-faixa a{color:#fff;opacity:.85;font-weight:500}
+  #tf-demo-faixa select{font:inherit;font-size:12px;border-radius:8px;border:0;padding:4px 6px;background:#fff;color:#15122b}
+  .tf-cadeado{position:relative;margin:0 0 14px;border:1px dashed #8b5cf6;border-radius:14px;padding:14px 16px;background:rgba(139,92,246,.08);display:flex;gap:12px;align-items:flex-start}
+  .tf-cadeado i{font-size:1.2rem;color:#8b5cf6;margin-top:2px}
+  .tf-cadeado strong{display:block;margin-bottom:2px}
+  .tf-cadeado p{margin:0;font-size:.85rem;opacity:.85}
+  .tab-panel.tf-trancado > :not(.tf-cadeado){filter:grayscale(.6);opacity:.55;pointer-events:none;user-select:none}
+  .tf-explica{margin:0 0 12px;font-size:.84rem;opacity:.8;display:flex;gap:8px;align-items:center}
+  @media (max-width:700px){#tf-demo-faixa{gap:6px 10px;padding:6px 8px;font-size:12px}#tf-demo-faixa .tf-longo{display:none}#tf-demo-faixa .tf-rotulo{display:none}#tf-demo-faixa a{font-size:11px}}
+  `;
+  document.head.appendChild(css);
+
+  function faixa() {
+    const f = document.createElement("div");
+    f.id = "tf-demo-faixa";
+    const nichos = (typeof NICHOS_ORDEM !== "undefined" ? NICHOS_ORDEM : []).map((k) => `<option value="${k}" ${k === window.NICHO_DEMO ? "selected" : ""}>${(NICHOS[k].meta || {}).label || k}</option>`).join("");
+    f.innerHTML = `<span><b>Demonstração TF Solutions</b><span class="tf-longo"> · tudo aqui é de exemplo e volta ao começo quando você recarrega</span></span>
+      <span><span class="tf-rotulo">Ramo: </span><select id="tf-nicho" aria-label="Trocar o ramo de exemplo">${nichos}</select></span>
+      <span><span class="tf-rotulo">Ver como plano: </span><span class="tf-planos" role="group" aria-label="Ver como plano">${["prata", "ouro", "diamante"].map((p) => `<button type="button" data-plano="${p}" aria-pressed="${p === plano}">${NOME[p]}</button>`).join("")}</span></span>
+      <a href="https://wa.me/5551982165186?text=${encodeURIComponent("Olá! Vi o painel de demonstração da TF Solutions e quero um para o meu negócio.")}" target="_blank" rel="noopener">Quero um painel assim</a>`;
+    document.body.prepend(f);
+    f.querySelector("#tf-nicho").onchange = (e) => { const u = new URL(location.href); u.searchParams.set("nicho", e.target.value); location.href = u.toString(); };
+    f.querySelector(".tf-planos").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; plano = b.dataset.plano; f.querySelectorAll(".tf-planos button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); aplicar(); };
+  }
+
+  const tabDe = (el) => ((el.getAttribute("onclick") || "").match(/(?:mudarTab|irPara)\('([a-z]+)'/) || [])[1];
+  function etiquetas() {
+    document.querySelectorAll(".side-btn").forEach((b) => {
+      const t = tabDe(b), f = FUNCOES[t]; if (!f || b.querySelector(".tf-plano-tag")) return;
+      const s = document.createElement("span"); s.className = "tf-plano-tag " + f[0]; s.textContent = NOME[f[0]]; s.title = "Entra a partir do plano " + NOME[f[0]];
+      b.appendChild(s);
+    });
+    // explicação curta no topo de cada tela
+    Object.entries(FUNCOES).forEach(([t, [p, txt]]) => {
+      const painel = document.getElementById("tab-" + t); if (!painel || painel.querySelector(".tf-explica")) return;
+      const e = document.createElement("p"); e.className = "tf-explica"; e.innerHTML = `<span class="tf-plano-tag ${p}" style="margin:0">${NOME[p]}</span><span>${txt}</span>`;
+      painel.prepend(e);
+    });
+  }
+  function aplicar() {
+    document.querySelectorAll(".side-btn, .atalho").forEach((b) => { const f = FUNCOES[tabDe(b)]; b.classList.toggle("tf-bloq", !!f && ORDEM[f[0]] > ORDEM[plano]); });
+    document.querySelectorAll(".tab-panel").forEach((painel) => {
+      const t = painel.id.replace("tab-", ""), f = FUNCOES[t];
+      const tranca = !!f && ORDEM[f[0]] > ORDEM[plano];
+      painel.classList.toggle("tf-trancado", tranca);
+      let c = painel.querySelector(".tf-cadeado");
+      if (tranca && !c) { c = document.createElement("div"); c.className = "tf-cadeado"; painel.prepend(c); }
+      if (c && !tranca) c.remove();
+      if (tranca) c.innerHTML = `<i class="fa-solid fa-lock"></i><div><strong>Esta função entra a partir do plano ${NOME[f[0]]}</strong><p>${f[1]} No plano ${NOME[plano]} ela não aparece. Mude o "Ver como plano" lá em cima para ver tudo.</p></div>`;
+    });
+  }
+
+  function iniciar() {
+    faixa(); etiquetas(); aplicar();
+    if (window.NICHO_DEMO !== "acai") document.querySelectorAll('[data-modelo="acai"]').forEach((b) => b.remove());
+    const pf = document.getElementById("post-frase"); if (pf) pf.placeholder = window.FRASE_POST_DEMO || pf.placeholder;
+    document.querySelectorAll('a[href="../"]').forEach((a) => { a.href = "../?nicho=" + window.NICHO_DEMO; });
+    // login já preenchido
+    const em = document.getElementById("email-input"), se = document.getElementById("senha-input");
+    if (em && !em.value) em.value = "demo@tfsolutions.com.br";
+    if (se && !se.value) se.value = "demonstracao";
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
+})();
